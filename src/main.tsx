@@ -7,6 +7,7 @@ import './index.css'
 import App from './App.tsx'
 import { recargarPorVersionNueva } from './versionNueva'
 import { iniciarAnalytics } from './analytics'
+import { useAuthStore } from './store/authStore'
 
 // Google Analytics solo si la persona ya aceptó las cookies en una visita anterior.
 iniciarAnalytics()
@@ -30,6 +31,12 @@ const queryClient = new QueryClient({
       refetchOnWindowFocus: false,
     },
   },
+})
+
+// Lo que se guardó con una sesión (clases compradas, progreso, meses) no se muestra con otra: al
+// cambiar de usuario (entrar, salir o pasar del admin a una alumna) se descarta todo lo guardado.
+useAuthStore.subscribe((estado, anterior) => {
+  if (estado.usuario?.id !== anterior.usuario?.id) queryClient.clear()
 })
 
 createRoot(document.getElementById('root')!).render(

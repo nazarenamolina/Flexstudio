@@ -297,14 +297,14 @@ const Paso3Resumen = ({ formData, usuario, onPrev }: Props) => {
         <button
           onClick={onPrev}
           disabled={ocupado}
-          className="flex items-center justify-center gap-3 rounded-full bg-[#131313]/60 px-6 sm:px-8 py-3 sm:py-4 font-principal text-lg sm:text-xl font-bold text-[#fff]/90 shadow-sm transition-all duration-400 hover:-translate-y-1 hover:bg-[#131313] hover:text-white hover:shadow-md cursor-pointer disabled:pointer-events-none disabled:opacity-60"
+          className="flex items-center justify-center gap-3 rounded-2xl max-sm:flex-1 bg-[#131313]/60 px-6 sm:px-8 py-3 sm:py-4 font-principal text-lg sm:text-xl font-bold text-[#fff]/90 shadow-sm transition-all duration-400 hover:-translate-y-1 hover:bg-[#131313] hover:text-white hover:shadow-md cursor-pointer disabled:pointer-events-none disabled:opacity-60"
         >
           Anterior
         </button>
         {!mostrarPagoEnProceso && <button
           onClick={handleConfirmar}
           disabled={ocupado || !aceptaTerminos}
-          className="flex items-center justify-center gap-3 rounded-full bg-neon-pink px-3 sm:px-8 py-3 sm:py-4 font-principal text-lg sm:text-xl font-bold text-[#131313]/90 shadow-sm transition-all duration-400 hover:-translate-y-1 hover:bg-[#131313] hover:text-white hover:shadow-md cursor-pointer disabled:pointer-events-none disabled:opacity-60"
+          className="flex items-center justify-center gap-3 rounded-2xl max-sm:flex-1 bg-neon-pink px-3 sm:px-8 py-3 sm:py-4 font-principal text-lg sm:text-xl font-bold text-[#131313]/90 shadow-sm transition-all duration-400 hover:-translate-y-1 hover:bg-[#131313] hover:text-white hover:shadow-md cursor-pointer disabled:pointer-events-none disabled:opacity-60"
         >
           {cargando || redirigiendo ? <><Loader2 className="animate-spin w-4 h-4" /> {redirigiendo ? 'Abriendo el pago' : 'Procesando'}</> : 'Confirmar y Pagar'}
         </button>}

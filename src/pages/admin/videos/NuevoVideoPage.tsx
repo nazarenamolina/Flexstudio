@@ -1,163 +1,182 @@
 import { useState } from 'react';
-import { ArrowLeft, Image as ImageIcon, Loader2, Library, Trash2, Film } from 'lucide-react';
+import { ArrowLeft, Image as ImageIcon, Loader2, Library, Trash2, Film, UploadCloud } from 'lucide-react';
 import { useNuevoVideo } from '../../../hooks/useNuevoVideoPage';
-import { GaleriaModal } from '../../../components/GaleriaModal'; 
+import { GaleriaModal } from '../../../components/GaleriaModal';
 import { tituloVisible } from '../../../titulos';
 import { nombreModulo } from '../../../modulos';
+import { campoAdmin } from '../../../estilosAdmin';
+
+import { SelectAdmin } from '../../../components/SelectAdmin';
+const labelClass = "block text-sm font-bold text-gray-400 mb-2";
+const tarjetaClass = "bg-[#1a1a1a] p-5 md:p-6 rounded-[24px] border border-neutral-800 shadow-sm";
+const recuadroArchivo = "relative aspect-video w-full border-2 border-dashed border-gray-700 hover:border-[#d7f250] rounded-xl flex flex-col items-center justify-center transition-colors bg-[#0a0a0a] overflow-hidden group cursor-pointer";
 
 export const NuevoVideoPage = () => {
   const {register, handleSubmit, errors, watch, setValue, categorias, cargandoCategorias, archivos, estadoSubida, handleFileChange, handleSelectFromGallery, handleEliminarMiniatura, quitarVideo, navigate} = useNuevoVideo();
   const modulos = categorias.find((cat) => cat.id === watch('idCategoria'))?.modulos ?? [];
   const [isGaleriaOpen, setIsGaleriaOpen] = useState(false);
-  const inputClass = "w-full bg-[#131313] border border-gray-800 focus:border-[#d7f250] focus:ring-1 focus:ring-[#d7f250]/50 rounded-xl px-4 py-3 text-white placeholder-gray-600 outline-none transition-all shadow-sm";
-  const labelClass = "block text-sm font-bold text-gray-400 mb-2";
+  const inputClass = campoAdmin;
+  const conectando = estadoSubida === 'PIDIENDO_URL';
   const getPreviewUrl = (archivo: File | string | null) => {
     if (!archivo) return null;
     return typeof archivo === 'string' ? archivo : URL.createObjectURL(archivo);
   };
 
   return (
-    <div className="w-full h-full flex flex-col font-sans overflow-y-auto custom-scrollbar pr-2 pb-10">
-      
-      {/* Modal de la Galería */}
-      <GaleriaModal 
+    <div className="w-full h-full flex flex-col font-sans overflow-y-auto custom-scrollbar pr-2 pb-6">
+
+      <GaleriaModal
         isOpen={isGaleriaOpen}
         onClose={() => setIsGaleriaOpen(false)}
         onSelectImagen={(url) => handleSelectFromGallery(url)}
       />
 
-      <div className="flex items-center gap-4 mb-8 shrink-0">
-        <button aria-label="Volver a videos" title="Volver a videos" onClick={() => navigate('/admin/videos')} className="p-2 bg-[#131313] hover:bg-gray-800 border border-gray-800 rounded-full text-white transition-colors">
+      <div className="flex items-center gap-4 mb-6 shrink-0">
+        <button type="button" aria-label="Volver a videos" title="Volver a videos" onClick={() => navigate('/admin/videos')} className="p-2 bg-[#d7f250] rounded-full text-[#131313] transition-colors cursor-pointer">
           <ArrowLeft size={24} />
         </button>
-        <div>
+        <div className="min-w-0">
           <h1 className="text-3xl font-extrabold text-white tracking-tight">Nuevo Video</h1>
-          <p className="text-gray-400 text-sm">Sube una nueva clase al catálogo.</p>
+          <p className="text-gray-400 text-sm truncate">{watch('titulo')?.trim() || 'Subí una clase nueva a un mes.'}</p>
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="flex flex-col xl:flex-row gap-8">
-        
-        {/* COLUMNA IZQUIERDA: Textos */}
-        <div className="flex-1 space-y-6 bg-[#131313] p-6 md:p-8 rounded-[24px] border border-gray-800 shadow-sm">
-          <h3 className="text-xl font-bold text-white mb-4 border-b border-gray-800 pb-4">Detalles de la Clase</h3>
-          
+      <form onSubmit={handleSubmit} className="grid grid-cols-1 xl:grid-cols-[1fr_440px] gap-5">
+
+        {/* DATOS DE LA CLASE */}
+        <div className={`${tarjetaClass} flex flex-col gap-4`}>
           <div>
-            <label className={labelClass}>Título del Video *</label>
-            <input type="text" {...register('titulo', { required: 'El título es obligatorio' })} placeholder="Ej: Clase 1 - Introducción" className={inputClass} />
+            <label htmlFor="video-titulo" className={labelClass}>Título del video *</label>
+            <input id="video-titulo" type="text" {...register('titulo', { required: 'El título es obligatorio' })} placeholder="Ej: Clase 1 - Introducción" className={inputClass} />
             {errors.titulo && <span className="text-red-500 text-xs mt-1">{errors.titulo.message}</span>}
           </div>
 
-          <div>
-            <label className={labelClass}>Descripción / Resumen de la Clase</label>
-            <textarea 
+          <div className="flex flex-1 flex-col">
+            <label htmlFor="video-descripcion" className={labelClass}>Descripción de la clase</label>
+            <textarea
+              id="video-descripcion"
               {...register('descripcion')}
-              rows={4} 
-              placeholder="Ej: En esta clase aprenderemos los fundamentos técnicos de la coreografía..." 
-              className={`${inputClass} resize-none scrollbar-hide`} 
+              rows={4}
+              placeholder="Ej: En esta clase aprenderemos los fundamentos técnicos de la coreografía..."
+              className={`${inputClass} flex-1 min-h-[96px] resize-none scrollbar-hide`}
             />
           </div>
 
-          <div>
-            <label className={labelClass}>Categoría / Disciplina *</label>
-            <select {...register('idCategoria', { required: 'Debes elegir una categoría', onChange: () => setValue('idModulo', '') })} defaultValue="" className={`${inputClass} appearance-none cursor-pointer`}>
-              <option value="" disabled>Selecciona una categoría...</option>
-              {cargandoCategorias ? (
-                <option disabled>Cargando...</option>
-              ) : (
-                categorias.map((cat) => <option key={cat.id} value={cat.id}>{tituloVisible(cat.titulo)}</option>)
-              )}
-            </select>
-            {errors.idCategoria && <span className="text-red-500 text-xs mt-1">{errors.idCategoria.message}</span>}
-          </div>
-
-          <div>
-            <label className={labelClass}>Mes *</label>
-            <select {...register('idModulo', { required: 'Debes elegir un mes' })} value={watch('idModulo') ?? ''} disabled={modulos.length === 0} className={`${inputClass} appearance-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`}>
-              <option value="" disabled>{watch('idCategoria') ? 'Selecciona un mes...' : 'Primero elegí una categoría'}</option>
-              {modulos.map((modulo) => <option key={modulo.id} value={modulo.id}>{nombreModulo(modulo)}</option>)}
-            </select>
-            {errors.idModulo && <span className="text-red-500 text-xs mt-1">{errors.idModulo.message}</span>}
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr_140px] gap-4">
             <div>
-              <label className={labelClass}>N° de Orden</label>
-              <input type="number" {...register('orden')} min="1" placeholder="Ej: 1" className={inputClass} />
+              <label htmlFor="video-categoria" className={labelClass}>Categoría *</label>
+              <input type="hidden" {...register('idCategoria', { required: 'Elegí una categoría' })} />
+              <SelectAdmin
+                id="video-categoria"
+                value={watch('idCategoria') ?? ''}
+                onChange={(valor) => {
+                  setValue('idCategoria', valor, { shouldValidate: true, shouldDirty: true });
+                  setValue('idModulo', '', { shouldDirty: true });
+                }}
+                opciones={categorias.map((cat) => ({ valor: cat.id, texto: tituloVisible(cat.titulo) }))}
+                placeholder={cargandoCategorias ? 'Cargando...' : 'Elegí una categoría...'}
+                invalido={!!errors.idCategoria}
+              />
+              {errors.idCategoria && <span className="text-red-500 text-xs mt-1">{errors.idCategoria.message}</span>}
+            </div>
+
+            <div>
+              <label htmlFor="video-mes" className={labelClass}>Mes *</label>
+              <input type="hidden" {...register('idModulo', { required: 'Elegí un mes' })} />
+              <SelectAdmin
+                id="video-mes"
+                value={watch('idModulo') ?? ''}
+                onChange={(valor) => setValue('idModulo', valor, { shouldValidate: true, shouldDirty: true })}
+                opciones={modulos.map((modulo) => ({ valor: modulo.id, texto: nombreModulo(modulo) }))}
+                placeholder={watch('idCategoria') ? 'Elegí un mes...' : 'Primero, la categoría'}
+                disabled={modulos.length === 0}
+                invalido={!!errors.idModulo}
+              />
+              {errors.idModulo && <span className="text-red-500 text-xs mt-1">{errors.idModulo.message}</span>}
+            </div>
+
+            <div>
+              <label htmlFor="video-orden" className={labelClass}>N° de orden</label>
+              <input id="video-orden" type="number" {...register('orden')} min="1" placeholder="Ej: 1" className={inputClass} />
             </div>
           </div>
         </div>
 
-        {/* COLUMNA DERECHA: Archivos */}
-        <div className="w-full xl:w-[400px] flex flex-col gap-6 shrink-0">
-          <div className="bg-[#131313] p-6 rounded-[24px] border border-gray-800 shadow-sm flex flex-col gap-6">
-            <h3 className="text-xl font-bold text-white border-b border-gray-800 pb-4">Archivos Multimedia</h3>
-            
-            {/* Input Miniatura */}
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <label className="text-sm font-bold text-gray-400">Miniatura (Opcional)</label>
-                <button 
-                  type="button" 
-                  onClick={() => setIsGaleriaOpen(true)}
-                  className="flex items-center gap-1 text-xs font-bold text-[#d7f250] hover:text-white transition-colors"
-                >
-                  <Library size={14} /> Galería
-                </button>
+        {/* ARCHIVOS Y BOTONES */}
+        <div className={`${tarjetaClass} flex flex-col gap-4 self-start`}>
+          <h3 className="text-sm font-bold text-white">Video y miniatura</h3>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="flex flex-col gap-1.5">
+              <div className={recuadroArchivo}>
+                <input type="file" accept="video/mp4,video/x-m4v,video/*" aria-label="Elegir el archivo de video" onChange={(e) => handleFileChange(e, 'video')} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20" />
+                {archivos.video && (
+                  <button aria-label="Quitar el video elegido" title="Quitar"
+                    type="button"
+                    onClick={(e) => { e.preventDefault(); e.stopPropagation(); quitarVideo(); }}
+                    className="absolute top-1.5 right-1.5 z-30 p-1.5 bg-red-500/80 hover:bg-red-500 text-white rounded-lg opacity-0 group-hover:opacity-100 transition-opacity"
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                )}
+                <Film className={`h-6 w-6 mb-1 ${archivos.video ? 'text-[#d7f250]' : 'text-gray-500'}`} />
+                <span className={`text-[11px] font-medium text-center px-2 truncate w-full ${archivos.video ? 'text-[#d7f250]' : 'text-gray-500'}`}>
+                  {archivos.video ? archivos.video.name : 'Elegir video'}
+                </span>
               </div>
+              <span className="text-xs font-bold text-gray-300">Video *</span>
+              <span className="text-[11px] text-gray-500 -mt-1">MP4 u otro formato de video</span>
+            </div>
 
-              <div className="relative w-full h-32 border-2 border-dashed border-gray-700 hover:border-[#d7f250] rounded-xl flex flex-col items-center justify-center transition-colors bg-[#0a0a0a] overflow-hidden group">
-                <input type="file" accept="image/*" onChange={(e) => handleFileChange(e, 'imagen')} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20" />
-                
+            <div className="flex flex-col gap-1.5">
+              <div className={recuadroArchivo}>
+                <input type="file" accept="image/*" aria-label="Elegir la miniatura" onChange={(e) => handleFileChange(e, 'imagen')} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20" />
                 {archivos.imagen && (
                   <>
-                    <img src={getPreviewUrl(archivos.imagen)!} alt="Preview" className="absolute inset-0 w-full h-full object-cover opacity-60" />
-                    <button aria-label="Quitar la miniatura" title="Quitar la miniatura"
+                    <img src={getPreviewUrl(archivos.imagen)!} alt="Vista previa de la miniatura" className="absolute inset-0 w-full h-full object-cover opacity-70" />
+                    <button aria-label="Quitar la miniatura" title="Quitar"
                       type="button"
                       onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleEliminarMiniatura(); }}
-                      className="absolute top-2 right-2 z-30 p-2 bg-red-500/80 hover:bg-red-500 text-white rounded-lg opacity-0 group-hover:opacity-100 transition-opacity"
+                      className="absolute top-1.5 right-1.5 z-30 p-1.5 bg-red-500/80 hover:bg-red-500 text-white rounded-lg opacity-0 group-hover:opacity-100 transition-opacity"
                     >
-                      <Trash2 size={16} />
+                      <Trash2 size={14} />
                     </button>
                   </>
                 )}
-                
                 <div className="z-10 flex flex-col items-center pointer-events-none">
-                  <ImageIcon className={`h-8 w-8 mb-2 ${archivos.imagen ? 'text-white' : 'text-gray-500'}`} />
-                  <span className={`text-sm font-medium ${archivos.imagen ? 'text-white shadow-black drop-shadow-md' : 'text-gray-500'}`}>
-                    {archivos.imagen ? 'Cambiar Imagen' : 'Subir Imagen'}
-                  </span>
+                  <ImageIcon className={`h-6 w-6 mb-1 ${archivos.imagen ? 'text-white' : 'text-gray-500'}`} />
+                  <span className={`text-[11px] font-medium ${archivos.imagen ? 'text-white drop-shadow-md' : 'text-gray-500'}`}>{archivos.imagen ? 'Cambiar' : 'Subir'}</span>
                 </div>
               </div>
-            </div>
-
-            {/* Input Video */}
-            <div className="border-t border-gray-800 pt-4">
-              <label className={labelClass}>Archivo de Video (.mp4) *</label>
-              <div className="relative w-full h-32 border-2 border-dashed border-gray-700 hover:border-[#d7f250] rounded-xl flex flex-col items-center justify-center transition-colors bg-[#0a0a0a] group cursor-pointer">
-                <input type="file" accept="video/mp4,video/x-m4v,video/*" onChange={(e) => handleFileChange(e, 'video')} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20" />
-                
-                {archivos.video && (
-                  <button aria-label="Quitar el video elegido" title="Quitar el video elegido"
-                    type="button"
-                    onClick={(e) => { e.preventDefault(); e.stopPropagation(); quitarVideo(); }}
-                    className="absolute top-2 right-2 z-30 p-2 bg-red-500/80 hover:bg-red-500 text-white rounded-lg opacity-0 group-hover:opacity-100 transition-opacity"
-                  >
-                    <Trash2 size={16} />
-                  </button>
-                )}
-
-                <Film className={`h-8 w-8 mb-2 ${archivos.video ? 'text-[#d7f250]' : 'text-gray-500'}`} />
-                <span className={`text-sm font-medium text-center px-4 truncate w-full ${archivos.video ? 'text-[#d7f250]' : 'text-gray-500'}`}>
-                  {archivos.video ? archivos.video.name : 'Haz clic o arrastra el video aquí'}
-                </span>
+              <div className="flex items-center justify-between gap-1">
+                <span className="text-xs font-bold text-gray-300">Miniatura</span>
+                <button type="button" onClick={() => setIsGaleriaOpen(true)} title="Elegir de la galería" className="flex items-center gap-1 text-[11px] font-bold text-[#d7f250] hover:text-white transition-colors cursor-pointer">
+                  <Library size={12} /> Galería
+                </button>
               </div>
+              <span className="text-[11px] text-gray-500 -mt-1">Opcional · 16:9</span>
             </div>
           </div>
 
-          <button type="submit" disabled={estadoSubida === 'PIDIENDO_URL'} className="w-full bg-[#d7f250] hover:bg-[#c4dd46] text-[#131313] p-4 rounded-xl font-black text-lg flex items-center justify-center gap-2 transition-transform duration-200 hover:-translate-y-1 shadow-lg disabled:opacity-70 uppercase tracking-widest">
-            {estadoSubida === 'PIDIENDO_URL' ? <><Loader2 className="w-6 h-6 animate-spin" /> Conectando...</> : 'Comenzar Subida'}
-          </button>
+          <div className="mt-2 border-t border-neutral-800 pt-4 flex flex-col gap-3">
+            <p className="text-xs text-gray-400">El video se sube en segundo plano: podés seguir usando el panel mientras tanto.</p>
+            <div className="flex items-center gap-2 [&>button]:flex-1 [&>button]:justify-center">
+              <button
+                type="button"
+                onClick={() => navigate('/admin/videos')}
+                disabled={conectando}
+                className="flex items-center gap-2 rounded-full border border-white/20 px-4 py-2.5 text-xs font-bold uppercase tracking-widest text-white transition-colors hover:bg-white/10 disabled:opacity-40 cursor-pointer"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                disabled={conectando}
+                className="flex items-center gap-2 rounded-full bg-[#d7f250] hover:bg-[#c4dd46] px-5 py-2.5 text-xs font-black uppercase tracking-widest text-[#131313] transition-colors disabled:opacity-40 cursor-pointer"
+              >
+                {conectando ? <><Loader2 className="w-4 h-4 animate-spin" /> Conectando...</> : <><UploadCloud className="w-4 h-4" /> Subir video</>}
+              </button>
+            </div>
+          </div>
         </div>
       </form>
     </div>

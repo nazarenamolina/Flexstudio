@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuthStore } from "../store/authStore";
 import { useCartStore } from "../store/cartStore";
 import { ShoppingCart, CircleUser, LogOut, Menu, X, ChevronDown, UserPlus } from "lucide-react";
@@ -8,12 +8,14 @@ import { BarraConsumidor } from "./BarraConsumidor";
 import { useCategoriasPublicas } from "../hooks/useCategoriasPublicas";
 import { logoutRequest } from "../api/auth";
 import { tituloVisible } from "../titulos";
+import { muestraBarraConsumidor } from "../legal";
 
 export const HeaderComponent = () => {
   const { usuario, isAuthenticated, logout } = useAuthStore();
   const cartItems = useCartStore((state) => state.cartItems);
   const cantidadCarrito = cartItems.length;
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isClasesOpen, setIsClasesOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -54,8 +56,8 @@ export const HeaderComponent = () => {
   return (
     <>
       <header className={`fixed top-0 left-0 z-40 w-full transition-all duration-200 ${scrolled ? 'bg-white shadow-md' : 'bg-white border-b border-gray-100'}`}>
-        <BarraConsumidor />
-        <nav className="container mx-auto flex items-center justify-between py-3 px-5 lg:px-8">
+        {muestraBarraConsumidor(pathname) && <BarraConsumidor />}
+        <nav className="container mx-auto flex items-center justify-between py-2.5 px-5 lg:py-2 lg:px-8">
 
           {/* LOGO */}
           <Link to="/" className="flex-shrink-0 transition-transform duration-300 hover:scale-105" onClick={cerrarMenus}>
@@ -104,7 +106,7 @@ export const HeaderComponent = () => {
               >
                 <button
                   onClick={() => setIsClasesOpen(!isClasesOpen)}
-                  className="flex w-full items-center justify-between text-[16px] lg:text-[14px] font-bold text-gray-600 hover:text-black hover:bg-gray-50 lg:hover:bg-transparent rounded-xl px-4 py-3.5 lg:px-0 lg:py-4 transition-all cursor-pointer"
+                  className="flex w-full items-center justify-between text-[16px] lg:text-[14px] font-bold text-gray-600 hover:text-black hover:bg-gray-50 lg:hover:bg-transparent rounded-xl px-4 py-3.5 lg:px-0 lg:py-2.5 transition-all cursor-pointer"
                 >
                   Clases
                   <ChevronDown size={15} className={`ml-1.5 transition-transform duration-300 ${isClasesOpen ? 'rotate-180 text-black' : 'text-gray-400'}`} />
@@ -151,7 +153,7 @@ export const HeaderComponent = () => {
               <Link
                 to="/carrito"
                 onClick={cerrarMenus}
-                className="group flex lg:ml-2 items-center justify-between lg:justify-start text-[16px] lg:text-[14px] font-bold text-gray-600 hover:text-black hover:bg-gray-50 lg:hover:bg-transparent rounded-xl px-4 py-3.5 lg:px-0 lg:py-4 transition-all"
+                className="group flex lg:ml-2 items-center justify-between lg:justify-start text-[16px] lg:text-[14px] font-bold text-gray-600 hover:text-black hover:bg-gray-50 lg:hover:bg-transparent rounded-xl px-4 py-3.5 lg:px-0 lg:py-2.5 transition-all"
               >Carrito
                 <div className="relative flex items-center justify-center lg:ml-2">
                     <ShoppingCart size={18} className="text-gray-700" />
@@ -174,7 +176,7 @@ export const HeaderComponent = () => {
                 >
                   <button
                     onClick={() => setIsProfileOpen(!isProfileOpen)}
-                    className="flex w-full items-center justify-between px-4 py-3.5 lg:px-1 lg:py-4 text-[16px] lg:text-[14px] font-bold text-gray-700 hover:text-black transition-colors cursor-pointer rounded-xl hover:bg-gray-100 lg:hover:bg-transparent"
+                    className="flex w-full items-center justify-between px-4 py-3.5 lg:px-1 lg:py-2.5 text-[16px] lg:text-[14px] font-bold text-gray-700 hover:text-black transition-colors cursor-pointer rounded-xl hover:bg-gray-100 lg:hover:bg-transparent"
                   >
                     <span className="flex items-center whitespace-nowrap">
                       <div className="p-0.5 rounded-full ring-2 ring-transparent hover:ring-[#d7f250] transition-all mr-2">

@@ -1,8 +1,10 @@
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
-import { useInfiniteQuery } from '@tanstack/react-query';
-import { X, Image as ImageIcon, Loader2 } from 'lucide-react';
-import { obtenerGaleriaRequest, type RespuestaGaleria } from '../api/galeria';
+import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { X, Image as ImageIcon, Loader2, Trash2 } from 'lucide-react';
+import toast from 'react-hot-toast';
+import { eliminarImagenGaleriaRequest, obtenerGaleriaRequest, type RespuestaGaleria } from '../api/galeria';
+import { mensajeDeError } from '../api/errores';
 import { optimizarCloudinary } from '../imagenes';
 
 interface Props {
@@ -21,6 +23,26 @@ export const GaleriaModal = ({ isOpen, onClose, onSelectImagen }: Props) => {
   });
 
   const imagenes = data?.pages.flatMap((page: RespuestaGaleria) => page.imagenes) || [];
+
+  // Borrar a mano: primero se confirma en la misma miniatura. El back no deja borrar una imagen en uso.
+  const queryClient = useQueryClient();
+  const [aBorrar, setABorrar] = useState<string | null>(null);
+  const borrar = useMutation({
+    mutationFn: (publicId: string) => eliminarImagenGaleriaRequest(publicId),
+    onSuccess: (_r, publicId) => {
+      // Se quita de la lista al instante, sin volver a pedir todas las páginas.
+      queryClient.setQueryData(['galeria-cloudinary'], (anterior: { pages: RespuestaGaleria[]; pageParams: unknown[] } | undefined) => anterior && {
+        ...anterior,
+        pages: anterior.pages.map((pagina) => ({ ...pagina, imagenes: pagina.imagenes.filter((img) => img.publicId !== publicId) })),
+      });
+      toast.success('Imagen borrada');
+      setABorrar(null);
+    },
+    onError: (error) => {
+      toast.error(mensajeDeError(error, 'No se pudo borrar la imagen.'), { duration: 8000 });
+      setABorrar(null);
+    },
+  });
   return (
     <Transition appear show={isOpen} as={Fragment}>
       <Dialog as="div" className="relative z-50" onClose={onClose}>
@@ -63,7 +85,7 @@ export const GaleriaModal = ({ isOpen, onClose, onSelectImagen }: Props) => {
                       <Dialog.Title as="h3" className="text-xl font-bold text-white tracking-wide uppercase italic">
                         Biblioteca de Medios
                       </Dialog.Title>
-                      <p className="text-xs text-gray-400">Selecciona una imagen de la nube</p>
+                      <p className="text-xs text-gray-400">Elegí una imagen o borrá las que ya no uses (las que están en uso no se pueden borrar)</p>
                     </div>
                   </div>
                   <button 
@@ -108,6 +130,30 @@ export const GaleriaModal = ({ isOpen, onClose, onSelectImagen }: Props) => {
                                 Elegir
                               </span>
                             </div>
+                            <button
+                              type="button"
+                              aria-label="Borrar la imagen"
+                              title="Borrar la imagen"
+                              onClick={(e) => { e.stopPropagation(); setABorrar(img.publicId); }}
+                              className="absolute top-2 right-2 z-10 p-1.5 rounded-lg bg-black/70 text-white/80 opacity-0 group-hover:opacity-100 focus:opacity-100 hover:bg-red-500 hover:text-white transition-all cursor-pointer"
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                            {aBorrar === img.publicId && (
+                              // Confirmación sobre la misma miniatura: un clic acá no elige la imagen.
+                              <div onClick={(e) => e.stopPropagation()} className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-black/85 p-3 text-center cursor-default">
+                                <p className="text-xs font-bold text-white">¿Borrar esta imagen?</p>
+                                <p className="text-[10px] text-gray-400">Se borra de la nube y no se puede recuperar.</p>
+                                <div className="flex gap-1.5">
+                                  <button type="button" onClick={() => setABorrar(null)} disabled={borrar.isPending} className="rounded-full border border-white/20 px-3 py-1 text-[11px] font-bold text-white hover:bg-white/10 cursor-pointer">
+                                    No
+                                  </button>
+                                  <button type="button" onClick={() => borrar.mutate(img.publicId)} disabled={borrar.isPending} className="flex items-center gap-1 rounded-full bg-red-500 px-3 py-1 text-[11px] font-bold text-white hover:bg-red-600 cursor-pointer disabled:opacity-60">
+                                    {borrar.isPending && <Loader2 size={12} className="animate-spin" />} Borrar
+                                  </button>
+                                </div>
+                              </div>
+                            )}
                           </div>
                         ))}
                       </div>

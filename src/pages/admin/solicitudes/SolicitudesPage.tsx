@@ -387,7 +387,7 @@ export const SolicitudesPage = () => {
   };
 
   return (
-    <div className="mx-auto max-w-7xl p-4 sm:p-6 md:p-8">
+    <div className="mx-auto max-w-7xl pb-8">
       <h1 className="flex items-center gap-3 font-principal text-3xl font-black text-white md:text-5xl">
         <Inbox className="h-8 w-8 shrink-0 text-[#d7f250] md:h-10 md:w-10" />
         <span className="mt-1 leading-none">Solicitudes</span>

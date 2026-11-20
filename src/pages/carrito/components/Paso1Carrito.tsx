@@ -30,7 +30,7 @@ const Paso1Carrito = ({ onNext }: Props) => {
           <CartX className="w-16 h-16 text-[#131313]/70 mb-4" />
           <h3 className="font-principal text-2xl uppercase mb-2 text-[#131313]">Tu carrito está vacío</h3>
           <p className="text-sm text-neutral-500 mb-6">Parece que aún no has seleccionado ninguna clase.</p>
-          <Link to="/" className="flex items-center justify-center gap-3 rounded-full bg-neon-pink px-6 sm:px-8 py-3 sm:py-4 font-principal text-lg sm:text-xl font-bold text-[#131313]/90 shadow-sm transition-all duration-400 hover:-translate-y-1 hover:bg-[#131313] hover:text-white hover:shadow-md cursor-pointer">
+          <Link to="/" className="flex items-center justify-center gap-3 rounded-2xl max-sm:flex-1 bg-neon-pink px-6 sm:px-8 py-3 sm:py-4 font-principal text-lg sm:text-xl font-bold text-[#131313]/90 shadow-sm transition-all duration-400 hover:-translate-y-1 hover:bg-[#131313] hover:text-white hover:shadow-md cursor-pointer">
             Descubrir clases
           </Link>
         </div>
@@ -106,10 +106,10 @@ const Paso1Carrito = ({ onNext }: Props) => {
           </div>
         </div>
 
-        <div className="flex justify-center pt-8">
+        <div className="flex justify-center pt-8 max-sm:w-full">
           <button
             onClick={onNext}
-            className="flex items-center justify-center gap-3 rounded-full bg-neon-pink px-6 sm:px-8 py-3 sm:py-4 font-principal text-lg sm:text-xl font-bold text-[#131313]/90 shadow-sm transition-all duration-400 hover:-translate-y-1 hover:bg-[#131313] hover:text-white hover:shadow-md cursor-pointer"
+            className="flex items-center justify-center gap-3 rounded-2xl max-sm:flex-1 bg-neon-pink px-6 sm:px-8 py-3 sm:py-4 font-principal text-lg sm:text-xl font-bold text-[#131313]/90 shadow-sm transition-all duration-400 hover:-translate-y-1 hover:bg-[#131313] hover:text-white hover:shadow-md cursor-pointer"
           >
             Siguiente
           </button>

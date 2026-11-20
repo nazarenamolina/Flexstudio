@@ -3,7 +3,6 @@ import { Edit2, Trash2, Image as ImageIcon, Loader2, ChevronDown, ChevronUp, Ale
 import { type VideoData } from '../api/videos';
 import { useSubidasStore } from '../store/subidasStore';
 import { optimizarCloudinary } from '../imagenes';
-import { tituloVisible } from '../titulos';
 
 
 interface Props {
@@ -35,7 +34,7 @@ export const VideoCard = ({ video, viewMode, onEdit, onDelete }: Props) => {
   const duracionReloj = formatearDuracionVideo(video.duracion);
 
   return (
-    <div onClick={() => onEdit(video.id)} className={`relative rounded-2xl overflow-hidden group cursor-pointer bg-gradient-to-br from-[#1a1a1a] to-[#0f0f0f] border border-white/5 hover:border-[#d7f250]/40 hover:shadow-[0_0_20px_rgba(215,242,80,0.08)] transition-all duration-300 ease-out ${isGrid ? 'flex flex-col h-[280px] sm:h-[320px]' : 'flex flex-row sm:h-[120px] sm:max-h-[120px]'}`}>
+    <div onClick={() => onEdit(video.id)} className={`relative rounded-2xl overflow-hidden group cursor-pointer bg-gradient-to-br from-[#1a1a1a] to-[#0f0f0f] border border-white/5 hover:border-[#d7f250]/40 hover:shadow-[0_0_20px_rgba(215,242,80,0.08)] transition-all duration-300 ease-out ${isGrid ? 'flex flex-col h-[190px]' : 'flex flex-row sm:h-[96px] sm:max-h-[96px]'}`}>
 
       {/* IMAGEN — Solo visible en grid o desktop */}
       {isGrid && (
@@ -64,7 +63,7 @@ export const VideoCard = ({ video, viewMode, onEdit, onDelete }: Props) => {
 
       {/* Imagen en desktop list view */}
       {!isGrid && (
-        <div className="hidden sm:block relative w-48 h-full overflow-hidden shrink-0">
+        <div className="hidden sm:block relative w-40 h-full overflow-hidden shrink-0">
           {conError ? (
             <div className="relative w-full h-full flex flex-col items-center justify-center gap-1 bg-black/80">
               <AlertTriangle className="w-5 h-5 text-red-400" aria-hidden="true" />
@@ -91,34 +90,30 @@ export const VideoCard = ({ video, viewMode, onEdit, onDelete }: Props) => {
       )}
 
       {/* CONTENIDO */}
-      <div className={`relative z-10 flex-1 flex ${isGrid ? 'flex-col justify-end p-6' : 'flex-row items-center px-4 min-w-0 gap-3'}`}>
+      <div className={`relative z-10 flex-1 flex ${isGrid ? 'flex-col justify-end p-4' : 'flex-row items-center px-4 min-w-0 gap-3'}`}>
 
         {/* TEXTOS Y BADGES */}
         <div className={`flex flex-col justify-center flex-1 min-w-0 ${isGrid ? '' : 'py-3 sm:py-0'}`}>
           {/* BADGES */}
           <div className={`flex items-center gap-2 ${isGrid ? 'mb-2' : 'mb-1.5'}`}>
-            <span className={`px-4 py-2 rounded-full bg-[#d7f250]/25 text-[#d7f250] text-[9px] sm:text-[10px] font-bold tracking-wide shrink-0`}>
-              {(video.categoria ? tituloVisible(video.categoria.titulo) : 'Sin categoría')}
+            {/* La categoría y el mes van en el título del grupo; acá, el lugar del video dentro del mes. */}
+            <span title="Orden dentro del mes" className="px-2.5 py-1 rounded-full bg-[#d7f250]/20 text-[#d7f250] text-[10px] font-bold tracking-wide shrink-0">
+              #{video.orden ?? "–"}
             </span>
-            {video.modulo && (
-              <span className="px-3 py-2 rounded-full bg-white/10 text-white text-[9px] sm:text-[10px] font-bold tracking-wide shrink-0">
-                Mes {video.modulo.numero}
-              </span>
-            )}
             {conError && (
-              <span className="px-3 py-2 rounded-full bg-red-500/15 text-red-400 text-[9px] sm:text-[10px] font-bold tracking-wide shrink-0">
+              <span className="px-2.5 py-1 rounded-full bg-red-500/15 text-red-400 text-[10px] font-bold tracking-wide shrink-0">
                 Error en Mux
               </span>
             )}
             {estaProcesando && !isGrid && (
-              <span className="sm:hidden px-3 py-2 rounded-full bg-white/5 text-white/60 text-[9px] font-bold tracking-wide shrink-0">
+              <span className="sm:hidden px-2.5 py-1 rounded-full bg-white/5 text-white/60 text-[10px] font-bold tracking-wide shrink-0">
                 Procesando
               </span>
             )}
           </div>
 
           {/* TITULO */}
-          <h3 className={`${isGrid ? 'text-2xl sm:text-3xl mt-auto' : 'text-base sm:text-xl font-bold'} text-white uppercase font-principal leading-tight pr-2 group-hover:text-[#d7f250] transition-colors duration-200 ${isGrid ? 'line-clamp-2' : 'truncate'}`}>
+          <h3 title={video.titulo} className={`${isGrid ? 'text-lg sm:text-xl mt-auto' : 'text-base sm:text-lg font-bold'} text-white uppercase font-principal leading-tight pr-2 group-hover:text-[#d7f250] transition-colors duration-200 ${isGrid ? 'line-clamp-2' : 'truncate'}`}>
             {video.titulo}
           </h3>
 
@@ -153,7 +148,7 @@ export const VideoCard = ({ video, viewMode, onEdit, onDelete }: Props) => {
         </div>
 
         {/* BOTONES ACCIÓN */}
-        <div className={`flex items-center gap-2 shrink-0 ${isGrid ? 'mt-4' : ''}`}>
+        <div className={`flex items-center gap-2 shrink-0 ${isGrid ? 'mt-3' : ''}`}>
           <button aria-label={`Editar ${video.titulo}`} title={`Editar ${video.titulo}`}
             onClick={(e) => { e.stopPropagation(); onEdit(video.id); }}
             className="p-2 sm:p-2.5 rounded-xl bg-white/5 border border-white/10 text-white/70 hover:text-black hover:bg-[#d7f250] hover:border-[#d7f250] hover:shadow-[0_0_12px_rgba(215,242,80,0.3)] transition-all duration-200"

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { GalleryHorizontal, Plus, ArrowUp, ArrowDown, Pencil, Trash2, Eye, EyeOff, Loader2, Upload, Images, X } from 'lucide-react';
+import { ArrowLeft, GalleryHorizontal, Plus, ArrowRight, Pencil, Trash2, Eye, EyeOff, Loader2, Upload, Images, X, Save } from 'lucide-react';
 import {
   obtenerHeroAdminRequest, crearHeroRequest, actualizarHeroRequest, ordenarHeroRequest, eliminarHeroRequest,
   MEDIDAS_HERO, type HeroSlide,
@@ -11,7 +11,12 @@ import { GaleriaModal } from '../../../components/GaleriaModal';
 import { ConfirmarEliminarModal } from '../../../components/ConfirmarEliminarModal';
 import { optimizarCloudinary } from '../../../imagenes';
 import { prepararImagen } from '../../../prepararImagen';
+import { campoAdmin } from '../../../estilosAdmin';
+import { useCategoriasPublicas } from '../../../hooks/useCategoriasPublicas';
+import { tituloVisible } from '../../../titulos';
 
+import { SelectAdmin } from '../../../components/SelectAdmin';
+import { ProgresosAdmin } from './ProgresosAdmin';
 // Mismo límite y misma regla de enlaces que el back.
 const MAXIMO_SLIDES = 8;
 const ENLACE_PERMITIDO = /^(\/(?!\/)\S*|https:\/\/\S+)$/;
@@ -27,6 +32,14 @@ interface Formulario {
   enlace: string;
   activo: boolean;
 }
+
+// Páginas del sitio a las que puede llevar el botón de una diapositiva. Las clases se suman solas.
+const PAGINAS_FIJAS = [
+  { valor: '/#clases', texto: 'Ver todas las clases' },
+  { valor: '/mis-clases', texto: 'Mis clases (alumnas con sesión)' },
+  { valor: '/registro', texto: 'Crear cuenta' },
+];
+const OTRA_DIRECCION = '__otra__';
 
 const FORMULARIO_VACIO: Formulario = { etiqueta: '', titulo: '', subtitulo: '', textoBoton: '', enlace: '', activo: true };
 
@@ -50,7 +63,7 @@ const VistaPrevia = ({ slide }: { slide: HeroSlide }) => {
     return () => observador.disconnect();
   }, []);
   return (
-    <div ref={contenedor} className="relative w-full aspect-[16/9] overflow-hidden border-2 border-neutral-700 bg-[#F4F4F0]">
+    <div ref={contenedor} className="relative h-full max-w-full aspect-[16/9] overflow-hidden rounded-lg bg-[#F4F4F0]">
       <div className="absolute top-0 left-0 w-[1440px] h-[810px] origin-top-left pointer-events-none" style={{ transform: `scale(${escala})` }}>
         <HeroSlideVista slide={slide} indice={slide.orden} total={Math.max(slide.orden + 1, 1)} />
       </div>
@@ -59,13 +72,13 @@ const VistaPrevia = ({ slide }: { slide: HeroSlide }) => {
 };
 
 const Etiqueta = ({ children, htmlFor, extra }: { children: React.ReactNode; htmlFor?: string; extra?: string }) => (
-  <label htmlFor={htmlFor} className="flex justify-between font-principal text-[10px] uppercase tracking-[0.14em] text-neutral-400 mb-1.5">
+  <label htmlFor={htmlFor} className="flex items-baseline justify-between gap-3 text-sm font-bold text-gray-400 mb-2">
     <span>{children}</span>
-    {extra && <span className="text-neutral-600">{extra}</span>}
+    {extra && <span className="text-xs font-normal text-gray-500">{extra}</span>}
   </label>
 );
 
-const claseInput = 'w-full bg-[#131313] border-2 border-neutral-700 focus:border-[#d7f250] outline-none px-3 py-2.5 text-sm text-white placeholder-neutral-600 transition-colors';
+const claseInput = campoAdmin;
 
 type Medida = { ancho: number; alto: number };
 
@@ -93,7 +106,7 @@ const SelectorImagen = ({ titulo, ayuda, recomendada, imagen, onArchivo, onGaler
     <div>
       <Etiqueta extra={ayuda}>{titulo}</Etiqueta>
       <div className="flex gap-3 items-stretch">
-        <div className="w-28 h-20 shrink-0 border-2 border-neutral-700 bg-[#0d0d0d] overflow-hidden grid place-items-center">
+        <div className="w-24 h-[88px] shrink-0 rounded-xl border border-white/10 bg-[#0d0d0d] overflow-hidden grid place-items-center">
           {vista ? (
             <img
               src={vista}
@@ -101,10 +114,10 @@ const SelectorImagen = ({ titulo, ayuda, recomendada, imagen, onArchivo, onGaler
               className="w-full h-full object-cover"
               onLoad={(e) => setMedidaReal({ url: vista, medida: { ancho: e.currentTarget.naturalWidth, alto: e.currentTarget.naturalHeight } })}
             />
-          ) : <span className="font-principal text-[10px] text-neutral-600">SIN IMAGEN</span>}
+          ) : <span className="text-xs text-gray-600">Sin imagen</span>}
         </div>
         <div className="flex flex-col gap-2 flex-1">
-          <label className="relative flex items-center justify-center gap-2 border-2 border-neutral-700 hover:border-[#d7f250] hover:text-[#d7f250] px-3 py-2 font-principal text-[11px] uppercase tracking-[0.1em] cursor-pointer transition-colors">
+          <label className="relative flex items-center justify-center gap-2 rounded-full border border-white/20 px-3 py-2 text-[11px] font-bold uppercase tracking-widest text-white transition-colors hover:bg-white/10 cursor-pointer focus-within:border-[#d7f250]">
             <Upload size={14} /> Subir archivo
             <input
               type="file"
@@ -114,20 +127,18 @@ const SelectorImagen = ({ titulo, ayuda, recomendada, imagen, onArchivo, onGaler
             />
           </label>
           <div className="flex gap-2">
-            <button type="button" onClick={onGaleria} className="flex-1 flex items-center justify-center gap-2 border-2 border-neutral-700 hover:border-[#d7f250] hover:text-[#d7f250] px-3 py-2 font-principal text-[11px] uppercase tracking-[0.1em] cursor-pointer transition-colors">
+            <button type="button" onClick={onGaleria} className="flex-1 flex items-center justify-center gap-2 rounded-full border border-white/20 px-3 py-2 text-[11px] font-bold uppercase tracking-widest text-white transition-colors hover:bg-white/10 cursor-pointer">
               <Images size={14} /> Galería
             </button>
             {onQuitar && imagen && (
-              <button type="button" onClick={onQuitar} aria-label={`Quitar ${titulo.toLowerCase()}`} className="border-2 border-neutral-700 hover:border-red-500 hover:text-red-500 px-3 cursor-pointer transition-colors">
+              <button type="button" onClick={onQuitar} aria-label={`Quitar ${titulo.toLowerCase()}`} className="rounded-full border border-white/20 px-3 text-white/70 hover:border-red-500 hover:text-red-400 cursor-pointer transition-colors">
                 <X size={14} />
               </button>
             )}
           </div>
         </div>
       </div>
-      <p className="text-[11px] text-neutral-500 mt-1.5">
-        Recomendado: {recomendada.ancho} × {recomendada.alto} px. Dejá los textos importantes lejos de los bordes.
-      </p>
+      <p className="text-xs text-gray-500 mt-2">Recomendado: {recomendada.ancho} × {recomendada.alto} px.</p>
       <AvisoMedida real={vista && medidaReal?.url === vista ? medidaReal.medida : null} recomendada={recomendada} />
     </div>
   );
@@ -146,6 +157,9 @@ export const HeroAdminPage = () => {
   const [aEliminar, setAEliminar] = useState<HeroSlide | null>(null);
   // Mientras se achican las imágenes todavía no hay pedido en curso: sin esto, un doble click guardaba dos veces.
   const [preparando, setPreparando] = useState(false);
+  const { data: categorias = [] } = useCategoriasPublicas();
+  // "Otra dirección": muestra el campo para escribirla (por ejemplo, Instagram).
+  const [escribirEnlace, setEscribirEnlace] = useState(false);
   const editorRef = useRef<HTMLDivElement>(null);
 
   const refrescar = () => {
@@ -167,6 +181,7 @@ export const HeroAdminPage = () => {
       setImagen(slide.imagenUrl);
       setImagenMovil(slide.imagenMovilUrl ?? null);
     }
+    setEscribirEnlace(false);
     requestAnimationFrame(() => editorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   };
 
@@ -231,13 +246,15 @@ export const HeroAdminPage = () => {
     e.preventDefault();
     if (!imagen) return toast.error('Elegí una imagen principal');
     const enlace = form.enlace.trim();
-    if (enlace && !ENLACE_PERMITIDO.test(enlace)) return toast.error('El enlace debe empezar con / (página del sitio) o con https://');
-    if (form.textoBoton.trim() && !enlace) return toast.error('El botón necesita un enlace');
+    if (enlace && !ENLACE_PERMITIDO.test(enlace)) return toast.error('La dirección tiene que empezar con https://');
+    if (form.textoBoton.trim() && !enlace) return toast.error('Elegí a dónde lleva el botón');
 
     if (preparando || guardarMutation.isPending) return;
     const existente = editando !== 'nueva' && editando ? editando : null;
     const datos = new FormData();
-    (['etiqueta', 'titulo', 'subtitulo', 'textoBoton'] as const).forEach(campo => datos.append(campo, form[campo].trim()));
+    // Sin título, subtítulo ni etiqueta: la imagen ocupa todo el carrusel (el back los sigue aceptando).
+    (['etiqueta', 'titulo', 'subtitulo'] as const).forEach(campo => datos.append(campo, ''));
+    datos.append('textoBoton', form.textoBoton.trim());
     datos.append('enlace', enlace);
     datos.append('activo', String(form.activo));
 
@@ -263,12 +280,17 @@ export const HeroAdminPage = () => {
     orden: editando && editando !== 'nueva' ? editando.orden : slides.length,
     imagenUrl: vistaImagen || '',
     imagenMovilUrl: vistaMovil,
-    etiqueta: form.etiqueta || null,
-    titulo: form.titulo || null,
-    subtitulo: form.subtitulo || null,
+    etiqueta: null,
+    titulo: null,
+    subtitulo: null,
     textoBoton: form.textoBoton || null,
     enlace: form.enlace || null,
   };
+
+  const opcionesEnlace = [
+    ...PAGINAS_FIJAS,
+    ...categorias.map((c) => ({ valor: `/categorias/${c.id}`, texto: tituloVisible(c.titulo) })),
+  ];
 
   const cambiar = (campo: keyof Formulario) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm(f => ({ ...f, [campo]: e.target.value }));
@@ -284,7 +306,7 @@ export const HeroAdminPage = () => {
   const lleno = slides.length >= MAXIMO_SLIDES;
 
   return (
-    <div className="max-w-7xl mx-auto p-4 sm:p-6 md:p-8">
+    <div className="max-w-7xl mx-auto pb-8">
       <GaleriaModal
         isOpen={galeriaPara !== null}
         onClose={() => setGaleriaPara(null)}
@@ -299,26 +321,45 @@ export const HeroAdminPage = () => {
         onClose={() => setAEliminar(null)}
         onConfirm={() => aEliminar && eliminarMutation.mutate(aEliminar.id)}
         tituloItem={aEliminar?.titulo || `la diapositiva ${dosDigitos((aEliminar?.orden ?? 0) + 1)}`}
+        mensaje={<>¿Segura que querés eliminar <strong className="text-white">la diapositiva {dosDigitos((aEliminar?.orden ?? 0) + 1)}</strong>? Deja de mostrarse en la home. Las imágenes quedan en la galería por si querés volver a usarlas.</>}
         estaEliminando={eliminarMutation.isPending}
       />
 
+      {/* Mientras se edita, la página muestra solo el editor, arriba de todo (como editar una categoría). */}
+      {editando !== null && (
+        <div className="flex items-center gap-4 mb-5">
+          <button type="button" onClick={cerrarEditor} aria-label="Volver al carrusel" title="Volver al carrusel" className="p-2 bg-[#d7f250] rounded-full text-[#131313] transition-colors cursor-pointer">
+            <ArrowLeft size={24} />
+          </button>
+          <div className="min-w-0">
+            <h1 className="text-3xl font-extrabold text-white tracking-tight">
+              {editando === 'nueva' ? 'Nueva diapositiva' : `Editar la diapositiva ${editando.orden + 1}`}
+            </h1>
+            <p className="text-gray-400 text-sm truncate">Carrusel del inicio</p>
+          </div>
+        </div>
+      )}
+
       {/* Encabezado */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 border-b-2 border-neutral-800 pb-6">
+      {editando === null && (<>
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-6">
         <div>
-          <p className="font-principal text-[10px] uppercase tracking-[0.2em] text-neutral-500 mb-2">Home · Hero</p>
-          <h1 className="text-3xl md:text-5xl font-black text-white flex items-center gap-3 font-principal uppercase leading-none">
+          <h1 className="flex items-center gap-3 font-principal text-3xl font-black text-white md:text-5xl">
             <GalleryHorizontal className="text-[#d7f250] w-8 h-8 md:w-10 md:h-10 shrink-0" />
-            Carrusel
+            <span className="mt-1 leading-none">Carrusel</span>
           </h1>
+          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-gray-400">
+            Las diapositivas del inicio. Se muestran en este orden; las ocultas no aparecen en la home.
+          </p>
         </div>
         <div className="flex items-center gap-4">
-          <span className="font-principal text-xs text-neutral-500 tabular-nums">{dosDigitos(slides.length)} / {dosDigitos(MAXIMO_SLIDES)}</span>
+          <span className="text-xs text-gray-500 tabular-nums">{slides.length} de {MAXIMO_SLIDES} diapositivas</span>
           <button
             type="button"
             onClick={() => abrirEditor('nueva')}
             disabled={lleno}
             title={lleno ? `Máximo ${MAXIMO_SLIDES} diapositivas` : undefined}
-            className="flex items-center gap-2 bg-[#d7f250] text-[#131313] border-2 border-[#d7f250] px-4 py-2.5 font-principal text-xs uppercase tracking-[0.12em] hover:bg-transparent hover:text-[#d7f250] disabled:opacity-40 disabled:pointer-events-none cursor-pointer transition-colors"
+            className="flex items-center gap-2 bg-[#d7f250] hover:bg-[#c4dd46] text-[#131313] text-xs font-black uppercase tracking-widest px-4 py-3 rounded-full transition-colors disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
           >
             <Plus size={16} /> Nueva diapositiva
           </button>
@@ -326,132 +367,148 @@ export const HeroAdminPage = () => {
       </div>
 
       {slides.length === 0 && (
-        <div className="border-2 border-dashed border-neutral-700 p-8 text-center mb-8">
-          <p className="font-principal text-xs uppercase tracking-[0.14em] text-neutral-400">Todavía no hay diapositivas.</p>
-          <p className="text-sm text-neutral-500 mt-2">Mientras tanto, la home muestra los dos banners de siempre.</p>
+        <div className="rounded-2xl border-2 border-dashed border-white/10 p-8 text-center mb-8">
+          <p className="font-bold text-white">Todavía no hay diapositivas</p>
+          <p className="text-sm text-gray-500 mt-2">Mientras tanto, la home muestra los dos banners de siempre.</p>
         </div>
       )}
 
       {/* Lista */}
-      <ol className="flex flex-col border-2 border-neutral-800 divide-y-2 divide-neutral-800 mb-10 empty:hidden">
+      {/* Una sola fila que se desliza de costado: así la sección de progresos entra debajo. */}
+      <ol className="flex gap-3 overflow-x-auto snap-x pb-3 mb-6 empty:hidden [scrollbar-width:thin] [scrollbar-color:#3f3f46_transparent]">
         {slides.map((slide, i) => {
-          const seleccionada = editando !== null && editando !== 'nueva' && editando.id === slide.id;
           return (
-            <li key={slide.id} className={`flex items-stretch gap-0 bg-[#131313]/80 ${seleccionada ? 'outline-2 outline-[#d7f250] -outline-offset-2' : ''} ${slide.activo ? '' : 'opacity-60'}`}>
-              <div className="w-14 shrink-0 grid place-items-center border-r-2 border-neutral-800 font-principal text-sm text-[#d7f250] tabular-nums">
-                {dosDigitos(i + 1)}
+            <li key={slide.id} className={`flex w-[230px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border bg-zinc-900/60 transition-colors border-white/5 hover:border-white/15 ${slide.activo ? '' : 'opacity-60'}`}>
+              <div className="relative">
+                <img src={optimizarCloudinary(slide.imagenUrl, 500)} alt="" className="aspect-[16/8] w-full object-cover" />
+                <span className="absolute left-2 top-2 rounded-full bg-black/70 px-2 py-0.5 font-principal text-sm text-[#d7f250] tabular-nums">{dosDigitos(i + 1)}</span>
               </div>
-              <img src={optimizarCloudinary(slide.imagenUrl, 300)} alt="" className="w-24 sm:w-36 h-20 object-cover shrink-0 border-r-2 border-neutral-800" />
-              <div className="flex-1 min-w-0 px-4 py-3 flex flex-col justify-center">
-                <p className="font-principal uppercase text-white text-lg leading-tight truncate">
-                  {slide.titulo || <span className="text-neutral-500">Banner sin texto</span>}
+              <div className="min-w-0 px-3 pt-2">
+                <p className="text-sm font-bold text-white leading-tight truncate">
+                  {slide.textoBoton ? `Botón "${slide.textoBoton}"` : `Diapositiva ${i + 1}`}
                 </p>
-                <p className="font-principal text-[10px] uppercase tracking-[0.12em] text-neutral-500 truncate mt-1">
+                <p className="text-xs text-gray-400 truncate mt-0.5">
                   {slide.activo ? 'Visible' : 'Oculta'}
-                  {slide.enlace ? ` · ${slide.enlace}` : ''}
+                  {slide.enlace ? ` · Lleva a: ${opcionesEnlace.find((o) => o.valor === slide.enlace)?.texto ?? slide.enlace}` : ''}
                   {slide.imagenMovilUrl ? ' · con versión móvil' : ''}
                 </p>
               </div>
-              <div className="flex shrink-0 border-l-2 border-neutral-800">
-                <div className="hidden sm:flex flex-col border-r-2 border-neutral-800">
-                  <button type="button" onClick={() => mover(i, -1)} disabled={i === 0 || ordenarMutation.isPending} aria-label="Subir" className="flex-1 px-3 hover:bg-[#d7f250] hover:text-black disabled:opacity-20 disabled:pointer-events-none cursor-pointer transition-colors"><ArrowUp size={14} /></button>
-                  <button type="button" onClick={() => mover(i, 1)} disabled={i === slides.length - 1 || ordenarMutation.isPending} aria-label="Bajar" className="flex-1 px-3 border-t-2 border-neutral-800 hover:bg-[#d7f250] hover:text-black disabled:opacity-20 disabled:pointer-events-none cursor-pointer transition-colors"><ArrowDown size={14} /></button>
+              <div className="mt-auto flex items-center justify-between gap-1 p-2.5 pt-2">
+                <div className="flex gap-1">
+                  <button type="button" onClick={() => mover(i, -1)} disabled={i === 0 || ordenarMutation.isPending} aria-label="Mover antes" title="Antes" className="p-1.5 rounded-lg bg-white/5 border border-white/10 text-white/70 transition-all cursor-pointer disabled:opacity-20 disabled:pointer-events-none hover:text-black hover:bg-[#d7f250] hover:border-[#d7f250]"><ArrowLeft size={14} /></button>
+                  <button type="button" onClick={() => mover(i, 1)} disabled={i === slides.length - 1 || ordenarMutation.isPending} aria-label="Mover después" title="Después" className="p-1.5 rounded-lg bg-white/5 border border-white/10 text-white/70 transition-all cursor-pointer disabled:opacity-20 disabled:pointer-events-none hover:text-black hover:bg-[#d7f250] hover:border-[#d7f250]"><ArrowRight size={14} /></button>
                 </div>
-                <button type="button" onClick={() => activoMutation.mutate(slide)} disabled={activoMutation.isPending} aria-label={slide.activo ? 'Ocultar' : 'Mostrar'} title={slide.activo ? 'Ocultar de la home' : 'Mostrar en la home'} className="px-3 sm:px-4 hover:bg-white/10 cursor-pointer transition-colors">
-                  {slide.activo ? <Eye size={18} /> : <EyeOff size={18} />}
+                <div className="flex gap-1">
+                <button type="button" onClick={() => activoMutation.mutate(slide)} disabled={activoMutation.isPending} aria-label={slide.activo ? 'Ocultar' : 'Mostrar'} title={slide.activo ? 'Ocultar de la home' : 'Mostrar en la home'} className="p-1.5 rounded-lg bg-white/5 border border-white/10 text-white/70 transition-all cursor-pointer disabled:opacity-20 disabled:pointer-events-none hover:text-white hover:bg-white/10">
+                  {slide.activo ? <Eye size={14} /> : <EyeOff size={14} />}
                 </button>
-                <button type="button" onClick={() => abrirEditor(slide)} aria-label="Editar" className="px-3 sm:px-4 border-l-2 border-neutral-800 hover:bg-[#d7f250] hover:text-black cursor-pointer transition-colors">
-                  <Pencil size={18} />
+                <button type="button" onClick={() => abrirEditor(slide)} aria-label="Editar" title="Editar" className="p-1.5 rounded-lg bg-white/5 border border-white/10 text-white/70 transition-all cursor-pointer disabled:opacity-20 disabled:pointer-events-none hover:text-black hover:bg-[#d7f250] hover:border-[#d7f250]">
+                  <Pencil size={14} />
                 </button>
-                <button type="button" onClick={() => setAEliminar(slide)} aria-label="Eliminar" className="px-3 sm:px-4 border-l-2 border-neutral-800 hover:bg-red-600 hover:text-white text-red-500 cursor-pointer transition-colors">
-                  <Trash2 size={18} />
+                <button type="button" onClick={() => setAEliminar(slide)} aria-label="Eliminar" title="Eliminar" className="p-1.5 rounded-lg bg-white/5 border border-white/10 text-white/70 transition-all cursor-pointer disabled:opacity-20 disabled:pointer-events-none hover:text-white hover:bg-red-500/90 hover:border-red-500">
+                  <Trash2 size={14} />
                 </button>
+                </div>
               </div>
             </li>
           );
         })}
       </ol>
 
+      <ProgresosAdmin />
+
+      </>)}
+
       {/* Editor */}
       {editando !== null && (
-        <div ref={editorRef} className="scroll-mt-6 border-2 border-neutral-700 bg-[#131313]/90">
-          <div className="flex items-center justify-between border-b-2 border-neutral-700 px-4 sm:px-6 h-12">
-            <span className="font-principal text-[11px] uppercase tracking-[0.14em] text-[#d7f250]">
-              {editando === 'nueva' ? 'Nueva diapositiva' : `Editando N° ${dosDigitos(editando.orden + 1)}`}
-            </span>
-            <button type="button" onClick={cerrarEditor} aria-label="Cerrar editor" className="text-neutral-400 hover:text-white cursor-pointer"><X size={20} /></button>
-          </div>
+        <div ref={editorRef} className="scroll-mt-6 overflow-hidden rounded-[24px] border border-neutral-800 bg-[#1a1a1a]">
 
-          <div className="grid grid-cols-1 xl:grid-cols-12">
-            <form onSubmit={guardar} className="xl:col-span-5 p-4 sm:p-6 flex flex-col gap-5 border-b-2 xl:border-b-0 xl:border-r-2 border-neutral-700">
-              <SelectorImagen
-                titulo="Imagen principal"
-                ayuda="Horizontal 16:9 · JPG/PNG/WEBP · máx. 8 MB"
-                recomendada={MEDIDAS_HERO.escritorio}
-                imagen={imagen}
-                onArchivo={setImagen}
-                onGaleria={() => setGaleriaPara('imagen')}
-              />
-              <SelectorImagen
-                titulo="Imagen para celulares"
-                ayuda="Opcional · vertical 4:5"
-                recomendada={MEDIDAS_HERO.celular}
-                imagen={imagenMovil}
-                onArchivo={setImagenMovil}
-                onGaleria={() => setGaleriaPara('imagenMovil')}
-                onQuitar={() => setImagenMovil(null)}
-              />
-
-              <div>
-                <Etiqueta htmlFor="hero-titulo" extra={`${form.titulo.length}/120`}>Título</Etiqueta>
-                <input id="hero-titulo" maxLength={120} value={form.titulo} onChange={cambiar('titulo')} className={claseInput} placeholder="Ej: Flexibilidad sin límites" />
-                <p className="text-[11px] text-neutral-500 mt-1.5">Sin título, la imagen ocupa todo el carrusel (para banners que ya traen el texto). En ese caso conviene subir también la versión para celulares; si no, en el teléfono se ve la horizontal más chica.</p>
-              </div>
-              <div>
-                <Etiqueta htmlFor="hero-etiqueta" extra={`${form.etiqueta.length}/60`}>Etiqueta</Etiqueta>
-                <input id="hero-etiqueta" maxLength={60} value={form.etiqueta} onChange={cambiar('etiqueta')} className={claseInput} placeholder="Ej: Nueva clase" />
-              </div>
-              <div>
-                <Etiqueta htmlFor="hero-subtitulo" extra={`${form.subtitulo.length}/300`}>Subtítulo</Etiqueta>
-                <textarea id="hero-subtitulo" maxLength={300} rows={3} value={form.subtitulo} onChange={cambiar('subtitulo')} className={`${claseInput} resize-none`} />
-              </div>
+          <form onSubmit={guardar} className="grid grid-cols-1 xl:grid-cols-2">
+            {/* Textos y botones */}
+            <div className="p-5 sm:p-6 flex flex-col gap-4 border-b xl:border-b-0 xl:border-r border-neutral-800">
+              <p className="rounded-xl border border-white/5 bg-[#131313] p-4 text-sm leading-relaxed text-gray-400">
+                Subí la imagen <strong className="text-white">ya armada con sus textos</strong>: ocupa todo el carrusel.
+                Conviene subir también la versión para celulares; si no, en el teléfono se ve la horizontal más chica.
+              </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <Etiqueta htmlFor="hero-boton" extra={`${form.textoBoton.length}/40`}>Texto del botón</Etiqueta>
                   <input id="hero-boton" maxLength={40} value={form.textoBoton} onChange={cambiar('textoBoton')} className={claseInput} placeholder="Ej: Ver clases" />
                 </div>
                 <div>
-                  <Etiqueta htmlFor="hero-enlace">Enlace</Etiqueta>
-                  <input id="hero-enlace" maxLength={500} value={form.enlace} onChange={cambiar('enlace')} className={claseInput} placeholder="/categorias/… o https://…" />
+                  <Etiqueta htmlFor="hero-destino">El botón lleva a</Etiqueta>
+                  <SelectAdmin
+                    id="hero-destino"
+                    value={escribirEnlace || (form.enlace && !opcionesEnlace.some((o) => o.valor === form.enlace)) ? OTRA_DIRECCION : form.enlace}
+                    onChange={(valor) => {
+                      setEscribirEnlace(valor === OTRA_DIRECCION);
+                      setForm((f) => ({ ...f, enlace: valor === OTRA_DIRECCION ? '' : valor }));
+                    }}
+                    opciones={[
+                      { valor: '', texto: 'Sin botón' },
+                      ...PAGINAS_FIJAS.map((o) => ({ ...o, grupo: 'Páginas' })),
+                      ...categorias.map((c) => ({ valor: `/categorias/${c.id}`, texto: tituloVisible(c.titulo), grupo: 'Una clase' })),
+                      { valor: OTRA_DIRECCION, texto: 'Otra dirección (https://…)', grupo: 'Otra' },
+                    ]}
+                  />
                 </div>
               </div>
+              {(escribirEnlace || (form.enlace && !opcionesEnlace.some((o) => o.valor === form.enlace))) && (
+                <div>
+                  <Etiqueta htmlFor="hero-enlace">Dirección</Etiqueta>
+                  <input id="hero-enlace" maxLength={500} value={form.enlace} onChange={cambiar('enlace')} className={claseInput} placeholder="https://instagram.com/…" />
+                </div>
+              )}
 
               <label className="flex items-center gap-3 cursor-pointer select-none">
                 <input type="checkbox" checked={form.activo} onChange={(e) => setForm(f => ({ ...f, activo: e.target.checked }))} className="w-4 h-4 accent-[#d7f250]" />
-                <span className="font-principal text-[11px] uppercase tracking-[0.12em] text-neutral-300">Visible en la home</span>
+                <span className="text-sm font-bold text-gray-300">Visible en la home</span>
               </label>
 
-              <div className="flex gap-3 pt-2">
-                <button type="submit" disabled={preparando || guardarMutation.isPending} className="flex-1 flex items-center justify-center gap-2 bg-[#d7f250] text-[#131313] border-2 border-[#d7f250] px-4 py-3 font-principal text-xs uppercase tracking-[0.12em] hover:bg-transparent hover:text-[#d7f250] disabled:opacity-60 cursor-pointer transition-colors">
-                  {preparando || guardarMutation.isPending ? <><Loader2 size={16} className="animate-spin" /> Guardando…</> : 'Guardar'}
-                </button>
-                <button type="button" onClick={cerrarEditor} className="px-5 border-2 border-neutral-700 font-principal text-xs uppercase tracking-[0.12em] text-neutral-300 hover:border-white hover:text-white cursor-pointer transition-colors">
+              <div className="flex gap-3 border-t border-neutral-800 pt-4">
+                <button type="button" onClick={cerrarEditor} className="flex items-center justify-center gap-2 rounded-full border border-white/20 px-4 py-2.5 text-xs font-bold uppercase tracking-widest text-white transition-colors hover:bg-white/10 cursor-pointer">
                   Cancelar
                 </button>
+                <button type="submit" disabled={preparando || guardarMutation.isPending} className="flex-1 flex items-center justify-center gap-2 rounded-full bg-[#d7f250] hover:bg-[#c4dd46] px-5 py-2.5 text-xs font-black uppercase tracking-widest text-[#131313] transition-colors disabled:opacity-40 cursor-pointer">
+                  {preparando || guardarMutation.isPending ? <><Loader2 size={16} className="animate-spin" /> Guardando…</> : <><Save size={16} /> Guardar</>}
+                </button>
               </div>
-            </form>
-
-            <div className="xl:col-span-7 p-4 sm:p-6">
-              <Etiqueta>Vista previa · escritorio</Etiqueta>
-              {vistaImagen ? (
-                <VistaPrevia slide={slideEnVista} />
-              ) : (
-                <div className="aspect-[16/9] border-2 border-dashed border-neutral-700 grid place-items-center font-principal text-[11px] uppercase tracking-[0.14em] text-neutral-500">
-                  Elegí una imagen para ver la vista previa
-                </div>
-              )}
             </div>
-          </div>
+
+            {/* Imágenes y vista previa */}
+            <div className="p-5 sm:p-6 flex flex-col gap-4">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <SelectorImagen
+                  titulo="Imagen principal"
+                  ayuda="16:9 · máx. 8 MB"
+                  recomendada={MEDIDAS_HERO.escritorio}
+                  imagen={imagen}
+                  onArchivo={setImagen}
+                  onGaleria={() => setGaleriaPara('imagen')}
+                />
+                <SelectorImagen
+                  titulo="Para celulares"
+                  ayuda="Opcional · 4:5"
+                  recomendada={MEDIDAS_HERO.celular}
+                  imagen={imagenMovil}
+                  onArchivo={setImagenMovil}
+                  onGaleria={() => setGaleriaPara('imagenMovil')}
+                  onQuitar={() => setImagenMovil(null)}
+                />
+              </div>
+              <div className="w-full">
+                <Etiqueta>Vista previa · escritorio</Etiqueta>
+                {/* Marco del ancho de la columna y alto fijo: ensancharlo no agranda la página. */}
+                <div className={`flex h-[300px] w-full items-center justify-center rounded-xl ${vistaImagen ? 'border border-neutral-800 bg-[#0d0d0d] p-2' : 'border-2 border-dashed border-white/10'}`}>
+                  {vistaImagen ? (
+                    <VistaPrevia slide={slideEnVista} />
+                  ) : (
+                    <span className="text-sm text-gray-500">Elegí una imagen para ver la vista previa</span>
+                  )}
+                </div>
+              </div>
+            </div>
+          </form>
         </div>
       )}
     </div>

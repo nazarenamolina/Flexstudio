@@ -1,13 +1,23 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { PencilLine, LayoutGrid, List, ArchiveRestore, ChevronDown, Eye } from 'lucide-react';
+import { PencilLine, LayoutGrid, List, ArchiveRestore, ChevronDown, Eye, Plus } from 'lucide-react';
 import { useCategorias } from '../../../hooks/useCategorias';
 import { ConfirmarEliminarModal } from '../../../components/ConfirmarEliminarModal';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CategoriaCard } from '../../../components/CategoriaCard';
-import { AddCategoriaCard } from '../../../components/AddCategoriaCard';
 import { ErrorCargaAdmin } from '../../../components/ErrorCargaAdmin';
 import { tituloVisible } from '../../../titulos';
+
+type Vista = 'grid' | 'list';
+// La vista elegida (galería o lista) se recuerda en este navegador.
+const CLAVE_VISTA = 'flex-admin-vista-categorias';
+const vistaGuardada = (): Vista => {
+  try {
+    return localStorage.getItem(CLAVE_VISTA) === 'list' ? 'list' : 'grid';
+  } catch {
+    return 'grid';
+  }
+};
 
 export const CategoriasPage = () => {
   const {
@@ -17,7 +27,15 @@ export const CategoriasPage = () => {
   const [verEliminadas, setVerEliminadas] = useState(false);
   const [modalAbierto, setModalAbierto] = useState(false);
   const [categoriaAEliminar, setCategoriaAEliminar] = useState<{ id: string, titulo: string } | null>(null);
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [viewMode, setVista] = useState<Vista>(vistaGuardada);
+  const setViewMode = (vista: Vista) => {
+    setVista(vista);
+    try {
+      localStorage.setItem(CLAVE_VISTA, vista);
+    } catch {
+      // Sin almacenamiento (modo privado): la vista vale solo para esta visita.
+    }
+  };
 
   if (isLoading) {
     return (
@@ -47,7 +65,7 @@ export const CategoriasPage = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto p-4 sm:p-6 md:p-8 overflow-hidden">
+    <div className="max-w-7xl mx-auto pb-8 overflow-hidden">
       
       {/* HEADER */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-10">
@@ -57,6 +75,15 @@ export const CategoriasPage = () => {
             <span className="leading-none mt-1">Categorias</span>
           </h1>
         </motion.div>
+
+        <div className="flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          onClick={navigateANueva}
+          className="flex items-center gap-2 bg-[#d7f250] hover:bg-[#c4dd46] text-[#131313] text-xs font-black uppercase tracking-widest px-4 py-3 rounded-full transition-colors cursor-pointer"
+        >
+          <Plus size={16} /> Nueva categoría
+        </button>
 
         {/* SWITCHER */}
         <div className="flex bg-zinc-900/80 p-1 rounded-full border border-white/5 blur-s shadow-2xl">
@@ -75,6 +102,7 @@ export const CategoriasPage = () => {
             <span className="text-[10px] font-bold uppercase tracking-widest hidden sm:inline">Lista</span>
           </button>
         </div>
+        </div>
       </div>
 
       {isError && (
@@ -90,9 +118,13 @@ export const CategoriasPage = () => {
           animate="visible"
           exit="exit"
           transition={{ duration: 0.25, ease: "easeInOut" }}
-          className={`grid gap-6 ${viewMode === 'grid' ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3' : 'grid-cols-1'}`}
+          className={`grid ${viewMode === 'grid' ? 'gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4' : 'gap-4 grid-cols-1'}`}
         >
-          <AddCategoriaCard viewMode={viewMode} onClick={navigateANueva} />
+          {categorias.length === 0 && (
+            <p className="col-span-full rounded-2xl border border-white/5 bg-zinc-900/60 p-8 text-center text-gray-400">
+              Todavía no hay categorías. Creá la primera con "Nueva categoría".
+            </p>
+          )}
 
           {categorias.map((cat) => (
             <CategoriaCard

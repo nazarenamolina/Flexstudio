@@ -17,6 +17,10 @@ const CarritoMP = () => {
   // vuelve al paso 1, que muestra el carrito vacío en lugar de un resumen sin clases.
   const carritoVacio = useCartStore((state) => state.cartItems.length === 0);
   const pasoActual = carritoVacio ? 1 : pasoElegido;
+  // Cada paso arranca arriba de todo: si no, el paso nuevo se abría a la altura del botón que se tocó.
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [pasoActual]);
   // Al entrar al checkout se revalida el carrito contra el catálogo y las clases ya compradas.
   useSincronizarCarrito({ siempre: true });
 

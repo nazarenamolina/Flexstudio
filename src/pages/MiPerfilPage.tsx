@@ -2,6 +2,7 @@ import { Save, Loader2, User, MapPin } from 'lucide-react';
 import { useMiPerfil } from '../hooks/useMiPerfil';
 import { useAuthStore } from '../store/authStore';
 import { AvatarIniciales } from '../components/AvatarIniciales';
+import { EliminarCuenta } from '../components/EliminarCuenta';
 import { claseEtiqueta, claseCampo, claseError } from './auth/estilos';
 
 export const MiPerfilPage = () => {
@@ -120,6 +121,8 @@ export const MiPerfilPage = () => {
                     </button>
                 </div>
             </form>
+
+            <EliminarCuenta />
         </div>
     );
 };

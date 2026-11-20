@@ -134,11 +134,11 @@ const Paso2Formulario = ({ formData, usuario, onPrev, onNext }: Props) => {
         </div>
       </div>
 
-      <div className="flex justify-center items-center gap-4 pt-12">
-        <button type="button" onClick={onPrev} className="flex items-center justify-center gap-3 rounded-full bg-[#131313]/60 px-6 sm:px-8 py-3 sm:py-4 font-principal text-lg sm:text-xl font-bold text-[#fff]/90 shadow-sm transition-all duration-400 hover:-translate-y-1 hover:bg-[#131313] hover:text-white hover:shadow-md cursor-pointer">
+      <div className="flex justify-center items-center gap-3 sm:gap-4 pt-12">
+        <button type="button" onClick={onPrev} className="flex items-center justify-center gap-3 rounded-2xl max-sm:flex-1 bg-[#131313]/60 px-6 sm:px-8 py-3 sm:py-4 font-principal text-lg sm:text-xl font-bold text-[#fff]/90 shadow-sm transition-all duration-400 hover:-translate-y-1 hover:bg-[#131313] hover:text-white hover:shadow-md cursor-pointer">
           Anterior
         </button>
-        <button type="submit" className="flex items-center justify-center gap-3 rounded-full bg-neon-pink px-6 sm:px-8 py-3 sm:py-4 font-principal text-lg sm:text-xl font-bold text-[#131313]/90 shadow-sm transition-all duration-400 hover:-translate-y-1 hover:bg-[#131313] hover:text-white hover:shadow-md cursor-pointer">
+        <button type="submit" className="flex items-center justify-center gap-3 rounded-2xl max-sm:flex-1 bg-neon-pink px-6 sm:px-8 py-3 sm:py-4 font-principal text-lg sm:text-xl font-bold text-[#131313]/90 shadow-sm transition-all duration-400 hover:-translate-y-1 hover:bg-[#131313] hover:text-white hover:shadow-md cursor-pointer">
           Siguiente
         </button>
       </div>

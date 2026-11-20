@@ -2,7 +2,7 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { obtenerCategoriaPorIdRequest } from "../api/categoria";
-import { ShoppingCart, Check, PlayCircle, Loader2, SearchX } from "lucide-react";
+import { ShoppingCart, Check, PlayCircle, Loader2, SearchX, ArrowLeft, ArrowRight } from "lucide-react";
 import MuxPlayer from "@mux/mux-player-react/lazy";
 import { DynamicIcon } from "../components/IconPicker";
 import { useMoneda } from "../hooks/useMoneda";
@@ -19,6 +19,7 @@ import { precioEn, formatearPrecio } from "../precios";
 import { IMAGEN_RESPALDO_CLASE, optimizarCloudinary } from "../imagenes";
 import { claseTarjeta, claseBotonPrincipal } from "./auth/estilos";
 import { partesDelTitulo, tituloVisible } from "../titulos";
+import { TituloSeccion, contenedorPublico as contenedor } from "../components/TituloSeccion";
 
 // Texto que muestra Google debajo del título de una clase. Usa el más completo que haya cargado
 // el admin (la descripción de la tarjeta suele ser de pocas palabras); si no hay ninguno, uno
@@ -124,184 +125,182 @@ const CategoriaDetailPage = () => {
     ), { duration: 5000 });
   };
 
+  // Botón principal del hero: ver los videos, retomar un pago o sumar el mes que sigue.
+  const botonLima = 'w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-2xl px-6.5 py-4 font-principal text-[19px] font-bold uppercase tracking-wide transition-colors cursor-pointer';
+  const botonPrincipal = tieneAcceso ? (
+    <button type="button" onClick={() => navigate(`/mis-clases/${categoria.id}`)} className={`${botonLima} bg-[#d7f250] text-[#161616] hover:bg-white`}>
+      <PlayCircle size={20} /> Ver mis videos
+    </button>
+  ) : siguienteParaComprar?.pagoEnProceso ? (
+    <a href="#meses" className={`${botonLima} bg-amber-100 text-[#161616] hover:bg-white`}>
+      Pago del Mes {siguienteParaComprar.numero} en proceso
+    </a>
+  ) : siguienteParaComprar ? (
+    <button
+      type="button"
+      onClick={() => handleAgregarAlCarrito(siguienteParaComprar)}
+      disabled={estaEnCarrito || cargandoMoneda || cargandoEstados || precio === null}
+      className={`${botonLima} bg-[#d7f250] text-[#161616] hover:bg-white disabled:cursor-not-allowed disabled:bg-white disabled:opacity-80`}
+    >
+      {cargandoMoneda ? 'Calculando precio…'
+        : precio === null ? 'No disponible en tu moneda'
+        : estaEnCarrito ? <><Check size={20} /> Ya está en tu carrito</>
+        : <><ShoppingCart size={20} /> Agregar Mes {siguienteParaComprar.numero} · {formatearPrecio(precio, moneda)}</>}
+    </button>
+  ) : (
+    <span className={`${botonLima} bg-white text-[#161616] opacity-80 cursor-default`}>Próximamente</span>
+  );
+
   return (
     <main className="min-h-screen w-full overflow-x-hidden">
       <DatosCurso clase={categoria} titulo={titulo} descripcion={descripcionGoogle ?? titulo} />
-      
-      {/* SECCIÓN HERO */}
-      <section className="relative flex min-h-[50em] w-full items-start pt-25 pb-20 md:pt-30 lg:pt-30 overflow-hidden">
-        <div className="absolute inset-0 z-0">
-          <img
-            src={optimizarCloudinary(categoria.imagenHero || IMAGEN_RESPALDO_CLASE, 1600)}
-            alt={titulo}
-            className="h-full w-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#131313] via-[#131313]/80 to-transparent"></div>
+
+      {/* HERO: qué es y el botón para empezar */}
+      <section className="relative overflow-hidden bg-[#111] text-white">
+        <img
+          src={optimizarCloudinary(categoria.imagenHero || IMAGEN_RESPALDO_CLASE, 1600)}
+          alt=""
+          className="absolute inset-x-0 top-0 h-[360px] w-full object-cover object-[55%_15%] md:inset-0 md:h-full md:object-[70%_30%]"
+        />
+        {/* Celular: la foto ocupa un alto fijo arriba y el texto va siempre debajo, sobre fondo oscuro, aunque la descripción sea larga. */}
+        <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[361px] bg-[linear-gradient(180deg,rgba(17,17,17,.35)_0%,rgba(17,17,17,.05)_35%,rgba(17,17,17,.4)_70%,#111_100%)] md:inset-0 md:h-auto md:bg-[linear-gradient(90deg,#111_0%,rgba(17,17,17,.85)_38%,rgba(17,17,17,.15)_75%),linear-gradient(0deg,#111_0%,transparent_35%)]" />
+
+        <div className={`${contenedor} relative flex flex-col pt-28 pb-9 md:min-h-[660px] md:pt-32 md:pb-13`}>
+          <Link to="/#clases" className="inline-flex items-center gap-2 self-start text-sm text-[#cfcfcf] transition-colors hover:text-[#d7f250] max-md:rounded-full max-md:bg-black/45 max-md:px-3 max-md:py-1.5 max-md:text-white max-md:backdrop-blur-sm">
+            <ArrowLeft size={16} /> Todas las clases
+          </Link>
+
+          <ScrollReveal direction="up" className="mt-[170px] md:mt-auto md:pt-10">
+            <span className="text-xs font-bold uppercase tracking-[0.12em] text-[#d7f250]">Clase online · A tu ritmo</span>
+            <h1 className="mt-3 leading-[0.9]">
+              {primeraParte && (
+                <span className="relative z-10 -mb-[0.18em] block origin-left -rotate-2 font-cursiva text-[clamp(2.4rem,10vw,3rem)] md:text-[clamp(3rem,6vw,5.6rem)] font-bold">
+                  {primeraParte}
+                </span>
+              )}
+              <span className="block break-words font-principal text-[clamp(2.6rem,13.5vw,4rem)] md:text-[clamp(4rem,10vw,9rem)] font-bold uppercase tracking-[-0.03em] text-[#d7f250]">
+                {segundaParte}
+              </span>
+            </h1>
+            {categoria.descripcionDetallada && (
+              <p className="mt-5 max-w-[620px] text-[17px] leading-[1.65] text-[#c9c9c9]">{categoria.descripcionDetallada}</p>
+            )}
+
+            <div className="mt-7.5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              {botonPrincipal}
+              {categoria.playbackIdMuestra ? (
+                <a href="#adelanto" className={`${botonLima} text-white shadow-[inset_0_0_0_2px_rgba(255,255,255,.35)] hover:bg-white hover:text-[#161616]`}>
+                  <PlayCircle size={20} /> Ver adelanto
+                </a>
+              ) : modulos.length > 0 && (
+                <a href="#meses" className={`${botonLima} text-white shadow-[inset_0_0_0_2px_rgba(255,255,255,.35)] hover:bg-white hover:text-[#161616]`}>
+                  Ver meses
+                </a>
+              )}
+            </div>
+          </ScrollReveal>
         </div>
-
-        <ScrollReveal direction="up" className="relative z-10 mx-auto w-full px-6 lg:ml-24 xl:ml-32">
-          <span className="inline-block tracking-[3px] text-neon-pink font-bold uppercase text-[0.6rem] md:text-[1rem]">
-            Clase online · A tu ritmo
-          </span>
-          <h1 className="flex flex-col items-start leading-none mb-10 w-full max-w-full">
-            {primeraParte && (
-              <span className="z-20 font-cursiva text-[3.5rem] font-semibold text-[#ffffff] md:text-[6.5rem] translate-y-[20px] translate-x-[5px] md:translate-y-[40px] md:translate-x-[8px]">
-                {primeraParte}
-              </span>
-            )}
-            <span className="z-10 font-principal text-[3.9rem] md:text-[8rem] font-bold uppercase tracking-tighter text-neon-pink max-w-full break-words">
-              {segundaParte}
-            </span>
-          </h1>
-          <p className="mb-10 max-w-[80%] text-[1.1rem] leading-[1.6] text-[#a1a1aa]">
-            {categoria.descripcionDetallada || "Descripción no disponible."}
-          </p>
-        
-          <div className="mt-8 flex flex-col sm:flex-row gap-4 w-full">
-            {tieneAcceso ? (
-              <button
-                onClick={() => navigate(`/mis-clases/${categoria.id}`)}
-                className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-full bg-[#ffffff] px-8 py-4 font-principal text-xl font-bold text-[#131313] shadow-[0_0_20px_rgba(255,255,255,0.3)] transition duration-700 hover:-translate-y-1 hover:bg-[#d7f250] cursor-pointer"
-              >
-                <PlayCircle size={22} /> VER MASTERCLASS
-              </button>
-            ) : siguienteParaComprar?.pagoEnProceso ? (
-              <a
-                href="#meses"
-                className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-full bg-amber-100 px-8 py-4 font-principal text-xl font-bold text-[#131313] transition duration-700 hover:-translate-y-1 hover:bg-[#ffffff]"
-              >
-                PAGO DEL MES {siguienteParaComprar.numero} EN PROCESO
-              </a>
-            ) : siguienteParaComprar ? (
-              <button
-                onClick={() => handleAgregarAlCarrito(siguienteParaComprar)}
-                disabled={estaEnCarrito || cargandoMoneda || cargandoEstados || precio === null}
-                className={`w-full sm:w-auto flex items-center justify-center gap-2 rounded-full px-8 py-4 font-principal text-xl font-bold cursor-pointer transition duration-700 hover:-translate-y-1 disabled:hover:translate-y-0 ${estaEnCarrito || precio === null
-                  ? 'bg-[#ffffff] text-[#131313] cursor-not-allowed opacity-80'
-                  : 'bg-neon-pink text-[#131313] hover:bg-[#ffffff] hover:text-[#131313]'
-                  }`}
-              >
-                {cargandoMoneda ? 'CALCULANDO PRECIO…'
-                  : precio === null ? 'NO DISPONIBLE EN TU MONEDA'
-                  : estaEnCarrito ? <><Check size={20} /> YA ESTÁ EN TU CARRITO</>
-                  : <><ShoppingCart size={20} /> AGREGAR MES {siguienteParaComprar.numero} · {formatearPrecio(precio, moneda)}</>}
-              </button>
-            ) : (
-              <span className="w-full sm:w-auto flex items-center justify-center rounded-full bg-[#ffffff] px-8 py-4 font-principal text-xl font-bold text-[#131313] opacity-80">
-                PRÓXIMAMENTE
-              </span>
-            )}
-
-            {modulos.length > 0 && (
-              <a
-                href="#meses"
-                className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-full border-2 border-white px-8 py-4 font-principal text-xl font-bold text-white transition duration-700 hover:-translate-y-1 hover:bg-white hover:text-[#131313] text-center"
-              >
-                VER MESES
-              </a>
-            )}
-
-            {categoria.playbackIdMuestra && (
-              <a 
-                href="#trailer" 
-                className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-full bg-neon-pink px-8 py-4 font-principal text-xl font-bold text-[#131313] cursor-pointer transition hover:bg-[#ffffff] hover:text-[#131313] duration-700 hover:-translate-y-1 text-center"
-              >
-                PREVIEW
-              </a>
-            )}
-          </div>
-        </ScrollReveal>
       </section>
 
-      {/* SECCIÓN MESES */}
-      {modulos.length > 0 && (
-        <section id="meses" className="mx-auto mt-16 max-w-5xl scroll-mt-32 px-6 lg:px-8">
-          <h2 className="mb-3 font-principal text-4xl uppercase leading-tight md:text-5xl text-[#131313]">Meses de la clase</h2>
-          <p className="mb-8 max-w-3xl leading-relaxed text-neutral-600">
-            Cada mes se compra por separado y el acceso dura {MESES_ACCESO} meses desde el pago. El mes siguiente se habilita cuando terminás todos los videos del anterior.
-          </p>
-          <ListaMeses idCategoria={categoria.id} modulos={modulos} idEnCarrito={idEnCarrito} onAgregar={handleAgregarAlCarrito} />
+      {/* ADELANTO: el video de prueba, arriba porque es lo que más convence */}
+      {categoria.playbackIdMuestra && (
+        <section id="adelanto" className="scroll-mt-28 pt-20 md:pt-28">
+          <div className={`${contenedor} grid items-center gap-7 md:grid-cols-[4fr_8fr] md:gap-14`}>
+            <ScrollReveal direction="right">
+              <TituloSeccion tamano="mediano">
+                Adelanto<br />
+                <span className="inline-block -rotate-[4deg] align-top font-cursiva normal-case tracking-normal text-[#5d5a52] text-[0.42em]">del entrenamiento</span>
+              </TituloSeccion>
+              <p className="mt-4.5 max-w-[40ch] leading-[1.7] text-[#5d5a52]">
+                Un pedacito de la primera clase: así son los videos, la explicación y el ritmo.
+              </p>
+            </ScrollReveal>
+
+            <ScrollReveal direction="left" delay={0.15}>
+              <div className="relative overflow-hidden rounded-[22px] bg-[#111] shadow-[0_20px_50px_rgba(0,0,0,.18)]">
+                <span className="pointer-events-none absolute left-4.5 top-4.5 z-10 rounded-full bg-[#FDFDF8] px-3 py-1.5 text-xs font-bold uppercase tracking-[0.12em] text-[#161616]">
+                  Video de prueba · gratis
+                </span>
+                <MuxPlayer
+                  playbackId={categoria.playbackIdMuestra}
+                  metadataVideoTitle={`Adelanto - ${titulo}`}
+                  primaryColor="#ffffff"
+                  accentColor="#d7f250"
+                  style={{ width: '100%', aspectRatio: '16/9', '--mux-player-control-bar-base-color': 'rgba(19, 19, 19, 0.85)' }}
+                />
+              </div>
+            </ScrollReveal>
+          </div>
         </section>
       )}
 
-      {/* SECCIÓN BENEFICIOS */}
-      <section className="mx-auto mt-20 mb-10 flex max-w-7xl flex-col gap-12 px-6 lg:flex-row lg:px-8 overflow-hidden">
-        
-        <ScrollReveal direction="right" className="flex flex-col items-start lg:w-1/3">
-          <span className="mb-2 font-principal font-bold tracking-widest text-neon-pink">¡SUMATE!</span>
-          <h2 className="mb-6 font-principal text-4xl uppercase leading-tight md:text-5xl text-[#131313]">
-            ¿QUÉ INCLUYE<br />LA CLASE?
-          </h2>
-          <p className="text-[#7c7c84] leading-relaxed">
-            {categoria.descripcionBreve || "Únete a este programa para potenciar tu técnica de forma integral y consciente."}
-          </p>
-        </ScrollReveal>
+      {/* QUÉ INCLUYE */}
+      <section className="pt-20 md:pt-28">
+        <div className={contenedor}>
+          <ScrollReveal direction="up">
+            <TituloSeccion tamano="mediano" cursiva="¡sumate!">Qué incluye</TituloSeccion>
+            <p className="mt-4 max-w-[60ch] leading-[1.7] text-[#5d5a52]">
+              {categoria.descripcionBreve || 'Acceso a todos los videos de la clase, a tu ritmo y desde cualquier dispositivo.'}
+            </p>
+          </ScrollReveal>
 
-        <div className="grid gap-6 sm:grid-cols-2 lg:w-2/3">
-          {categoria.beneficios && categoria.beneficios.length > 0 ? (
-            categoria.beneficios.map((beneficio, index) => (
-              <ScrollReveal key={index} direction="up" delay={index * 0.15}>
-                <div className="group rounded-xl bg-[#d7f250] p-6 transition-all duration-700 hover:bg-[#131313] hover:text-neon-pink active:bg-[#131313] active:text-neon-pink h-full">
-                  <DynamicIcon
-                    name={beneficio.icono || 'CheckCircle'}
-                    className="mb-4 h-8 w-8 text-[#131313] transition-all duration-700 group-hover:scale-110 group-hover:text-neon-pink group-active:scale-110 group-active:text-neon-pink"
-                  />
-                  <h3 className="mb-2 font-principal text-xl">{beneficio.titulo}</h3>
-                  <p className="text-sm text-[#131313a0] transition-colors duration-700 group-hover:text-[#a1a1aa] group-active:text-[#a1a1aa]">{beneficio.descripcion}</p>
-                </div>
-              </ScrollReveal>
-            ))
-          ) : (
-            <ScrollReveal direction="up" className="col-span-2">
-              <div className="p-6 rounded-xl border border-neutral-200 bg-white">
-                <p className="text-neutral-600">Acceso a todos los videos de la clase, a tu ritmo y desde cualquier dispositivo.</p>
-              </div>
-            </ScrollReveal>
+          {categoria.beneficios && categoria.beneficios.length > 0 && (
+            <div className="mt-10 grid gap-3.5 md:grid-cols-2">
+              {categoria.beneficios.map((beneficio, index) => (
+                <ScrollReveal key={index} direction="up" delay={(index % 2) * 0.1} className="h-full">
+                  <div className="group h-full rounded-[22px] bg-[#d7f250] p-7 transition-colors duration-300 hover:bg-[#161616] active:bg-[#161616]">
+                    <DynamicIcon
+                      name={beneficio.icono || 'CheckCircle'}
+                      className="h-7 w-7 text-[#161616] transition-colors duration-300 group-hover:text-[#d7f250] group-active:text-[#d7f250]"
+                    />
+                    <h3 className="mt-4.5 mb-2 font-principal text-2xl font-bold uppercase leading-[1.05] text-[#161616] transition-colors duration-300 group-hover:text-[#d7f250] group-active:text-[#d7f250]">
+                      {beneficio.titulo}
+                    </h3>
+                    <p className="text-[15px] leading-relaxed text-[#3d3b35] transition-colors duration-300 group-hover:text-[#b9b6ad] group-active:text-[#b9b6ad]">
+                      {beneficio.descripcion}
+                    </p>
+                  </div>
+                </ScrollReveal>
+              ))}
+            </div>
           )}
         </div>
       </section>
 
-      {/* SECCIÓN PREVIEW */}
-      {categoria.playbackIdMuestra && (
-        <section id="trailer" className="relative w-full bg-[#131313] py-20 lg:py-32 overflow-hidden border-t border-white/5">
-          <div className="absolute top-1/2 left-1/2 -translate-y-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-[#d7f250] opacity-[0.03] blur-[100px] rounded-full pointer-events-none" />
-
-          <div className="relative z-10 mx-auto max-w-[90%] px-6 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-
-              <ScrollReveal direction="right" className="flex flex-col items-start text-left order-2 lg:order-1 lg:col-span-4">
-                <span className="mb-4 font-principal font-bold tracking-[0.3em] text-neon-pink text-xs sm:text-sm uppercase">
-                  Adelanto de la clase
-                </span>
-                <h2 className="mb-6 font-principal text-4xl sm:text-5xl lg:text-6xl font-black text-white uppercase leading-[0.95]">
-                  Mirá cómo <br />
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-500">es por dentro</span>
-                </h2>
-                <p className="text-[#a1a1aa] text-base sm:text-lg leading-relaxed mb-8 max-w-md">
-                  {categoria.descripcionCard || 'Un adelanto de lo que vas a encontrar en los videos de la clase.'}
-                </p>
-                <div className="w-12 h-1.5 bg-[#d7f250] rounded-full" />
-              </ScrollReveal>
-              
-              {/* Reproductor de Video - Entra desde la derecha con un ligero retraso */}
-              <ScrollReveal direction="left" delay={0.2} className="relative order-2 lg:order-1 lg:col-span-8 w-full">
-                <div className="absolute -inset-4 md:-inset-6 bg-gradient-to-br from-[#1a1a1a] to-[#0a0a0a] rounded-[32px] border border-white/5 transform rotate-2 md:rotate-3 scale-105 opacity-70 hidden sm:block" />
-
-                <div className="relative w-full overflow-hidden rounded-2xl bg-[#0a0a0a] shadow-[0_0_40px_rgba(215,242,80,0.15)] transition-all duration-500 hover:shadow-[0_0_50px_rgba(215,242,80,0.3)] hover:-translate-y-2 border border-white/10 z-10">
-                  <MuxPlayer
-                    playbackId={categoria.playbackIdMuestra}
-                    metadataVideoTitle={`Trailer - ${titulo}`}
-                    primaryColor="#ffffff"
-                    accentColor="#d7f250"
-                    style={{ width: '100%', aspectRatio: '16/9', '--mux-player-control-bar-base-color': 'rgba(19, 19, 19, 0.85)' }}
-                  />
-                </div>
-              </ScrollReveal>
-
-            </div>
+      {/* MESES: se compran de a uno */}
+      {modulos.length > 0 && (
+        <section id="meses" className="scroll-mt-28 pt-20 md:pt-28">
+          <div className={contenedor}>
+            <TituloSeccion tamano="mediano" cursiva="de a uno, a tu ritmo">Meses</TituloSeccion>
+            <p className="mt-4 max-w-[62ch] leading-[1.7] text-[#5d5a52]">
+              Vas sumando de a un mes y cada uno te queda disponible por {MESES_ACCESO} meses, así lo hacés con calma. Cuando terminás los videos de un mes, se desbloquea el siguiente para que sigas avanzando.
+            </p>
+            <ListaMeses idCategoria={categoria.id} modulos={modulos} idEnCarrito={idEnCarrito} onAgregar={handleAgregarAlCarrito} />
           </div>
         </section>
       )}
+
+      {/* CIERRE: banda oscura con el botón, pegada al footer */}
+      <section aria-label="Empezar la clase" className="relative mt-24 overflow-hidden bg-[#161616] py-20 text-white md:mt-32 md:py-21">
+        <div className={`${contenedor} relative z-10 flex flex-col items-start gap-10 md:flex-row md:items-end md:justify-between`}>
+          <h2 className="font-principal text-[clamp(2.8rem,6vw,6rem)] font-bold uppercase leading-none tracking-tight">
+            Tu flexibilidad<br />empieza{' '}
+            <span className="inline-block -rotate-3 font-cursiva normal-case tracking-normal text-[#d7f250] text-[1.1em]">acá.</span>
+          </h2>
+          {tieneAcceso ? (
+            <Link to={`/mis-clases/${categoria.id}`} className={`${botonLima} shrink-0 bg-[#d7f250] text-[#161616] hover:bg-white`}>
+              <PlayCircle size={20} /> Ver mis videos
+            </Link>
+          ) : siguienteParaComprar && (
+            <a href="#meses" className={`${botonLima} shrink-0 bg-[#d7f250] text-[#161616] hover:bg-white`}>
+              {siguienteParaComprar.numero === 1 ? 'Empezar con el Mes 1' : `Seguir con el Mes ${siguienteParaComprar.numero}`} <ArrowRight size={20} />
+            </a>
+          )}
+        </div>
+        <span aria-hidden="true" className="pointer-events-none absolute left-5 bottom-3 md:left-auto md:right-10 md:bottom-0 whitespace-nowrap font-cursiva leading-none text-transparent [-webkit-text-stroke:2px_#262626] text-[clamp(4.5rem,17vw,14rem)]">
+          flexstudio
+        </span>
+      </section>
     </main>
   );
 };

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query'; 
@@ -24,7 +24,7 @@ export const useEditarCategoria = () => {
   const queryClient = useQueryClient(); 
   const iniciarSubida = useSubidasStore((s) => s.iniciar);
   
-  const {register, handleSubmit, reset, control, watch, formState: { errors, isSubmitting }} = useForm<EditarCategoriaForm>({
+  const {register, handleSubmit, reset, control, watch, formState: { errors, isSubmitting, isDirty }} = useForm<EditarCategoriaForm>({
     defaultValues: { beneficios: [], destacada: false } 
   });
 
@@ -52,19 +52,33 @@ export const useEditarCategoria = () => {
     staleTime: 1000 * 60 * 5, 
   });
 
-  useEffect(() => {
-    if (categoria) {
-      reset({
-        titulo: categoria.titulo || '',
-        descripcionCard: categoria.descripcionCard || '',
-        descripcionBreve: categoria.descripcionBreve || '',
-        descripcionDetallada: categoria.descripcionDetallada || '',
-        beneficios: categoria.beneficios || [],
-        destacada: categoria.destacada || false, 
-      });
-
-    }
+  // Vuelve el formulario a lo guardado. También lo usa "Descartar" de la barra de guardar.
+  const cargarGuardado = useCallback(() => {
+    if (!categoria) return;
+    reset({
+      titulo: categoria.titulo || '',
+      descripcionCard: categoria.descripcionCard || '',
+      descripcionBreve: categoria.descripcionBreve || '',
+      descripcionDetallada: categoria.descripcionDetallada || '',
+      beneficios: categoria.beneficios || [],
+      destacada: categoria.destacada || false, 
+    });
   }, [categoria, reset]);
+
+  useEffect(() => {
+    cargarGuardado();
+  }, [cargarGuardado]);
+
+  const descartarCambios = () => {
+    cargarGuardado();
+    setArchivos({ imagenTarjeta: null, imagenHero: null, videoMuestra: null });
+    setBorrar({ hero: false, tarjeta: false, video: false });
+  };
+
+  // Hay algo para guardar: textos o beneficios cambiados, o una imagen o video nuevo o quitado.
+  const hayCambios = isDirty
+    || Object.values(archivos).some(Boolean)
+    || Object.values(borrar).some(Boolean);
 
   // Lo guardado, menos lo que se marcó para quitar (se aplica al guardar).
   const imagenesActuales = {
@@ -186,6 +200,6 @@ export const useEditarCategoria = () => {
     register, handleSubmit: handleSubmit(onSubmit), errors, isSubmitting, cargandoDatos, 
     estadoSubida, archivos, imagenesActuales, handleFileChange, handleSelectFromGallery, 
     handleEliminarMultimedia, watch, navigate, beneficiosFields, appendBeneficio, removeBeneficio, control,
-    idCategoria: id, modulos: categoria?.modulos ?? [],
+    idCategoria: id, modulos: categoria?.modulos ?? [], hayCambios, descartarCambios,
   };
 };

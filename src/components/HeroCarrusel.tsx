@@ -61,13 +61,13 @@ const Imagen = ({ slide, prioridad, className }: { slide: HeroSlide; prioridad: 
   </picture>
 );
 
-// Mismo botón que el resto del sitio (verde, se invierte a negro al pasar el mouse), con esquinas rectas.
+// Mismo botón que el resto del sitio (verde, se invierte a negro al pasar el mouse), medio redondo.
 const BotonAccion = ({ slide }: { slide: HeroSlide }) => {
   if (!slide.enlace || !slide.textoBoton) return null;
   return (
     <Destino
       enlace={slide.enlace}
-      className="group/cta inline-flex items-center gap-3 border-2 border-[#131313] bg-[#d7f250] px-6 py-3 font-principal font-bold text-base sm:text-lg uppercase tracking-wide text-[#131313] transition-colors duration-300 hover:bg-[#131313] hover:text-[#d7f250] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#131313]/30"
+      className="group/cta inline-flex items-center gap-3 rounded-2xl bg-[#d7f250] px-6 py-3 font-principal font-bold text-base sm:text-lg uppercase tracking-wide text-[#131313] transition-colors duration-300 hover:bg-[#131313] hover:text-[#d7f250] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#131313]/30"
     >
       {slide.textoBoton}
       <ArrowRight className="w-5 h-5 transition-transform duration-300 group-hover/cta:translate-x-1" strokeWidth={2.5} />
@@ -101,7 +101,8 @@ export const HeroSlideVista = ({ slide, indice, total, prioridad = false }: Vist
           <Destino enlace={slide.enlace} className="absolute inset-0" aria-label="Ver más">{imagen}</Destino>
         ) : imagen}
         {slide.textoBoton && (
-          <div className="absolute left-4 bottom-4 sm:left-8 sm:bottom-8">
+          // Con más de una diapositiva, abajo a la izquierda va el contador: el botón queda arriba de él.
+          <div className={`absolute left-4 sm:left-6 ${total > 1 ? 'bottom-14 sm:bottom-18' : 'bottom-4 sm:bottom-8'}`}>
             <BotonAccion slide={slide} />
           </div>
         )}
@@ -148,7 +149,7 @@ export const HeroSlideVista = ({ slide, indice, total, prioridad = false }: Vist
 };
 
 // Flechas invisibles: aparecen al pasar el mouse por el carrusel o al llegar con el teclado.
-const claseFlecha = 'grid place-items-center w-7 h-7 text-[#131313] opacity-0 group-hover/hero:opacity-100 focus-visible:opacity-100 hover:bg-[#d7f250] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#131313] transition-all duration-300 cursor-pointer';
+const claseFlecha = 'grid place-items-center w-7 h-7 rounded-full text-white opacity-0 group-hover/hero:opacity-100 focus-visible:opacity-100 hover:bg-[#d7f250] hover:text-[#131313] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-all duration-300 cursor-pointer';
 
 export const HeroCarrusel = () => {
   const { data, isLoading, isError } = useQuery({
@@ -180,17 +181,18 @@ export const HeroCarrusel = () => {
 
   if (isLoading) {
     return (
-      <section aria-busy className={`w-full bg-[#FDFDF8] border-b-2 border-[#131313] ${ALTO_CARRUSEL} grid place-items-center`}>
+      <section aria-busy className={`w-full bg-[#FDFDF8] ${ALTO_CARRUSEL} grid place-items-center`}>
         <span className="font-principal text-sm uppercase tracking-[0.2em] text-[#131313]/50 animate-pulse">Cargando…</span>
       </section>
     );
   }
 
   return (
+    <>
     <section
       aria-roledescription="carrusel"
       aria-label="Destacados de Flex Studio"
-      className={`group/hero relative w-full bg-[#FDFDF8] text-[#131313] border-b-2 border-[#131313] select-none overflow-hidden ${ALTO_CARRUSEL}`}
+      className={`group/hero relative w-full bg-[#FDFDF8] text-[#131313] select-none overflow-hidden ${ALTO_CARRUSEL}`}
       onMouseEnter={() => setPausaPorPuntero(true)}
       onMouseLeave={() => setPausaPorPuntero(false)}
       onFocus={() => setPausaPorPuntero(true)}
@@ -224,8 +226,9 @@ export const HeroCarrusel = () => {
 
       {total > 1 && (
         <>
-          {/* Indicadores: líneas finas; la actual se llena y al terminar pasa a la siguiente */}
-          <div className="absolute right-3 bottom-3 sm:right-5 sm:bottom-5 z-10 flex items-center gap-1.5 bg-[#FDFDF8]/85 px-1 py-1">
+          {/* Líneas de avance dentro del banner, abajo a la izquierda */}
+          <div className="absolute left-4 bottom-4 sm:left-6 sm:bottom-6 z-10 text-white">
+            <div className="flex items-center gap-1">
             <button type="button" onClick={anterior} aria-label="Diapositiva anterior" className={claseFlecha}>
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -238,10 +241,10 @@ export const HeroCarrusel = () => {
                 aria-current={i === actual}
                 className="group/seg relative w-6 sm:w-8 h-3 cursor-pointer focus-visible:outline-none"
               >
-                <span className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-[3px] bg-[#131313]/20 group-hover/seg:bg-[#131313]/40 group-focus-visible/seg:ring-2 group-focus-visible/seg:ring-[#131313] overflow-hidden">
+                <span className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-1 rounded-full bg-white/35 group-hover/seg:bg-white/60 group-focus-visible/seg:ring-2 group-focus-visible/seg:ring-white overflow-hidden">
                   <span
                     key={i === actual ? `activo-${actual}` : 'inactivo'}
-                    className="absolute inset-0 origin-left bg-[#131313]"
+                    className="absolute inset-0 origin-left rounded-full bg-[#d7f250]"
                     style={
                       // Con movimiento reducido no hay avance automático: el indicador actual se ve lleno.
                       i === actual && !movimientoReducido
@@ -259,6 +262,7 @@ export const HeroCarrusel = () => {
             <button type="button" onClick={siguiente} aria-label="Diapositiva siguiente" className={claseFlecha}>
               <ChevronRight className="w-4 h-4" />
             </button>
+            </div>
           </div>
 
           <output aria-live="polite" className="sr-only">
@@ -267,5 +271,10 @@ export const HeroCarrusel = () => {
         </>
       )}
     </section>
+    {/* En el celular se desliza con el dedo: la pista va abajo del banner, donde se lee bien. */}
+    {total > 1 && (
+      <p aria-hidden="true" className="md:hidden px-5 pt-3 text-right font-cursiva text-2xl text-[#5d5a52]">deslizá para ver más →</p>
+    )}
+    </>
   );
 };

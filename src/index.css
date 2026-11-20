@@ -16,6 +16,11 @@
   to { transform: scaleX(1); }
 }
 
+/* Cinta del carrusel de progresos de la home: avanza media cinta (una vuelta) y vuelve a empezar. */
+@keyframes cinta-progresos {
+  to { transform: translateX(-50%); }
+}
+
 /* Tiempo que le queda a una subida terminada antes de quitarse del panel (PanelSubidas). */
 @keyframes vaciar-barra {
   from { transform: scaleX(1); }

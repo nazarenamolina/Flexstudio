@@ -6,7 +6,8 @@ import { RUTA_ARREPENTIMIENTO, RUTA_ATENCION, RUTA_BAJA } from "../legal";
 
 export const FooterComponent = () => {
   return (
-    <footer className="bg-[#161616] pt-15 text-[#cdcdcd] overflow-hidden">
+    <footer className="bg-[#161616] text-[#cdcdcd] overflow-hidden">
+      <div className="pt-15">
 
       {/* Cambio estructural en el Grid:
         - md:grid-cols-[0.8fr_1fr_1fr_1.4fr]: El logo ocupa menos (0.8), Info/Redes (1), Contacto ocupa más (1.4).
@@ -61,7 +62,6 @@ export const FooterComponent = () => {
             Información
           </h3>
           <ul className="flex flex-col gap-3 w-full">
-            <li><Link to="/#biografia" onClick={(e) => { if (window.location.pathname === '/') { e.preventDefault(); document.getElementById('biografia')?.scrollIntoView({ behavior: 'smooth' }); } }} className="block text-[0.95rem] text-[#cdcdcd] transition-all duration-300 hover:pl-1.5 hover:text-[#d7f250]">Acerca de mí</Link></li>
             <li><Link to="/#clases" className="block text-[0.95rem] text-[#cdcdcd] transition-all duration-300 hover:pl-1.5 hover:text-[#d7f250]">Ver clases</Link></li>
             <li><Link to="/terminos-condiciones" className="block text-[0.95rem] text-[#cdcdcd] transition-all duration-300 hover:pl-1.5 hover:text-[#d7f250]">Términos y Condiciones</Link></li>
             <li><Link to="/politica-de-privacidad" className="block text-[0.95rem] text-[#cdcdcd] transition-all duration-300 hover:pl-1.5 hover:text-[#d7f250]">Política de Privacidad</Link></li>
@@ -91,6 +91,8 @@ export const FooterComponent = () => {
             </div>
           </div>
         </article>
+
+      </div>
 
       </div>
 

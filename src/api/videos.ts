@@ -30,6 +30,8 @@ export interface VideoData {
   playbackId?: string;
   imagenUrl?: string;
   duracion?: number;
+  /** Lugar del video dentro de su mes. */
+  orden?: number;
   categoria?: {
     titulo: string;
   };

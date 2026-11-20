@@ -10,6 +10,7 @@ import { nombreModulo, type ModuloPublico } from '../modulos';
 import { CamposPrecio } from './CamposPrecio';
 import { ConfirmarEliminarModal } from './ConfirmarEliminarModal';
 
+import { campoAdmin } from '../estilosAdmin';
 interface Props {
   idCategoria: string;
   modulos: ModuloPublico[];
@@ -24,7 +25,7 @@ interface FormModulo {
 }
 
 const labelClass = 'block text-sm font-bold text-gray-400 mb-2';
-const inputClass = 'w-full bg-[#131313]/40 border border-gray-400 focus:border-[#d7f250] focus:ring-1 focus:ring-[#d7f250]/50 rounded-xl px-4 py-3 text-white placeholder-gray-600 outline-none transition-all shadow-sm';
+const inputClass = campoAdmin;
 
 /** Alta, edición y baja de los meses de una categoría. Se guarda aparte del formulario de la categoría. */
 export const ModulosAdmin = ({ idCategoria, modulos }: Props) => {
@@ -88,7 +89,7 @@ export const ModulosAdmin = ({ idCategoria, modulos }: Props) => {
   });
 
   return (
-    <section className="bg-[#1a1a1a] p-6 md:p-8 rounded-[24px] border border-neutral-800 shadow-sm mb-8">
+    <section className="bg-[#1a1a1a] p-6 md:p-8 rounded-[24px] border border-neutral-800 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-800 pb-4 mb-6">
         <div>
           <h3 className="text-xl font-bold text-white flex items-center gap-2"><CalendarDays className="text-[#d7f250]" size={22} /> Meses</h3>
@@ -101,37 +102,9 @@ export const ModulosAdmin = ({ idCategoria, modulos }: Props) => {
         )}
       </div>
 
-      {modulos.length === 0 ? (
-        <p className="text-gray-400 text-sm">Esta categoría todavía no tiene meses.</p>
-      ) : (
-        <ul className="flex flex-col gap-3">
-          {modulos.map((modulo) => (
-            <li key={modulo.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#131313] border-l-4 border-[#d7f250] rounded-xl p-4">
-              <div className="min-w-0">
-                <p className="text-white font-bold">{nombreModulo(modulo)}</p>
-                <p className="text-gray-400 text-xs mt-1">
-                  {Number(modulo.precioArs) > 0 ? formatearPrecio(Number(modulo.precioArs), 'ARS') : 'Sin precio en pesos'}
-                  {' · '}
-                  {Number(modulo.precioUsd) > 0 ? formatearPrecio(Number(modulo.precioUsd), 'USD') : 'Sin precio en dólares'}
-                  {' · '}
-                  {modulo.cantidadVideos} {modulo.cantidadVideos === 1 ? 'video listo' : 'videos listos'}
-                </p>
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <button type="button" aria-label={`Editar ${nombreModulo(modulo)}`} title={`Editar ${nombreModulo(modulo)}`} onClick={() => abrir(modulo)} className="p-2.5 rounded-xl bg-white/5 border border-white/10 text-white/70 hover:text-black hover:bg-[#d7f250] hover:border-[#d7f250] transition-all cursor-pointer">
-                  <Edit2 size={14} />
-                </button>
-                <button type="button" aria-label={`Dar de baja ${nombreModulo(modulo)}`} title={`Dar de baja ${nombreModulo(modulo)}`} onClick={() => setABorrar(modulo)} className="p-2.5 rounded-xl bg-white/5 border border-white/10 text-white/70 hover:text-white hover:bg-red-500/90 hover:border-red-500 transition-all cursor-pointer">
-                  <Trash2 size={14} />
-                </button>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
-
+      {/* El formulario va arriba de la lista: con muchos meses, abajo quedaba fuera de la vista. */}
       {editando !== null && (
-        <form onSubmit={handleSubmit(enviar)} noValidate className="mt-6 rounded-xl border border-neutral-700 p-5">
+        <form onSubmit={handleSubmit(enviar)} noValidate className="mb-6 rounded-xl border border-[#d7f250]/40 bg-[#131313] p-5">
           <div className="flex items-center justify-between mb-5">
             <h4 className="text-white font-bold">{editando === 'nuevo' ? 'Nuevo mes' : `Editar ${nombreModulo(editando)}`}</h4>
             <button type="button" aria-label="Cerrar sin guardar" title="Cerrar sin guardar" onClick={() => setEditando(null)} className="text-gray-400 hover:text-white cursor-pointer"><X size={20} /></button>
@@ -166,6 +139,35 @@ export const ModulosAdmin = ({ idCategoria, modulos }: Props) => {
             {guardar.isPending && <Loader2 size={16} className="animate-spin" />} Guardar mes
           </button>
         </form>
+      )}
+
+      {modulos.length === 0 ? (
+        <p className="text-gray-400 text-sm">Esta categoría todavía no tiene meses.</p>
+      ) : (
+        <ul className="grid grid-cols-1 xl:grid-cols-2 gap-3">
+          {modulos.map((modulo) => (
+            <li key={modulo.id} className={`flex items-center justify-between gap-3 bg-[#131313] border rounded-xl px-4 py-3 transition-all ${editando !== 'nuevo' && editando?.id === modulo.id ? 'border-[#d7f250]/50 shadow-[0_0_20px_rgba(215,242,80,0.08)]' : 'border-white/5 hover:border-white/15'}`}>
+              <div className="min-w-0">
+                <p className="text-white font-bold truncate" title={nombreModulo(modulo)}>{nombreModulo(modulo)}</p>
+                <p className="text-gray-400 text-xs mt-0.5 truncate">
+                  {Number(modulo.precioArs) > 0 ? formatearPrecio(Number(modulo.precioArs), 'ARS') : 'Sin precio en pesos'}
+                  {' · '}
+                  {Number(modulo.precioUsd) > 0 ? formatearPrecio(Number(modulo.precioUsd), 'USD') : 'Sin precio en dólares'}
+                  {' · '}
+                  {modulo.cantidadVideos} {modulo.cantidadVideos === 1 ? 'video listo' : 'videos listos'}
+                </p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button type="button" aria-label={`Editar ${nombreModulo(modulo)}`} title={`Editar ${nombreModulo(modulo)}`} onClick={() => abrir(modulo)} className="p-2.5 rounded-xl bg-white/5 border border-white/10 text-white/70 hover:text-black hover:bg-[#d7f250] hover:border-[#d7f250] transition-all cursor-pointer">
+                  <Edit2 size={14} />
+                </button>
+                <button type="button" aria-label={`Dar de baja ${nombreModulo(modulo)}`} title={`Dar de baja ${nombreModulo(modulo)}`} onClick={() => setABorrar(modulo)} className="p-2.5 rounded-xl bg-white/5 border border-white/10 text-white/70 hover:text-white hover:bg-red-500/90 hover:border-red-500 transition-all cursor-pointer">
+                  <Trash2 size={14} />
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
 
       <ConfirmarEliminarModal

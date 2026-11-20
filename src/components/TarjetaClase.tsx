@@ -1,10 +1,8 @@
 import { Link } from 'react-router-dom';
-import { Clock, ArrowRight, Star, PlaySquare, CalendarDays } from 'lucide-react';
+import { ArrowRight, Star } from 'lucide-react';
 import { type Categoria } from '../api/categoria';
-import { useMoneda } from '../hooks/useMoneda';
 import { IMAGEN_RESPALDO_CLASE, optimizarCloudinary } from '../imagenes';
 import { MESES_ACCESO } from '../modulos';
-import { formatearPrecio, precioEn } from '../precios';
 import { tituloVisible } from '../titulos';
 
 interface Props {
@@ -13,121 +11,91 @@ interface Props {
   setFlippedCard: (id: string | null) => void;
 }
 
+/**
+ * Tarjeta que se da vuelta: al frente la foto y el título; al dorso la misma foto difuminada
+ * con la descripción, los datos de la clase y el enlace. En computadora gira al pasar el mouse,
+ * en el celular al tocarla y con teclado al llegar al enlace (focus-within).
+ */
 export const TarjetaClase = ({ servicio, flippedCard, setFlippedCard }: Props) => {
   const isFlipped = flippedCard === servicio.id;
   const imagenFondo = optimizarCloudinary(servicio.imagenTarjeta || servicio.imagenHero || IMAGEN_RESPALDO_CLASE, 800);
-  const cantidadVideos = servicio.cantidadVideos || 0;
-  const duracionTotal = servicio.duracionTotalFormateada || '0m';
-  const { moneda } = useMoneda();
-  const primerMes = servicio.modulos?.find((m) => m.cantidadVideos > 0);
-  const precioPrimerMes = primerMes ? precioEn(primerMes, moneda) : null;
+  const titulo = tituloVisible(servicio.titulo);
+  const datos = [
+    { valor: servicio.cantidadVideos || 0, nombre: 'Videos' },
+    { valor: servicio.duracionTotalFormateada || '0m', nombre: 'Total' },
+    { valor: MESES_ACCESO, nombre: 'Meses de acceso' },
+  ];
+  // El contenido del dorso aparece con el giro.
+  const aparecer = isFlipped
+    ? 'opacity-100 translate-y-0'
+    : 'opacity-0 translate-y-6 lg:group-hover:opacity-100 lg:group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0';
 
   return (
     <div
-      className="relative w-full h-full group [perspective:1200px] cursor-pointer shrink-0"
+      className="relative w-full h-full group [perspective:1400px] cursor-pointer shrink-0"
       onClick={() => setFlippedCard(isFlipped ? null : servicio.id)}
     >
       <div
-        className={`relative w-full h-full transition-transform duration-[700ms] [transform-style:preserve-3d] rounded-[32px] lg:group-hover:[transform:rotateY(180deg)] group-focus-within:[transform:rotateY(180deg)] shadow-xl ${isFlipped ? '[transform:rotateY(180deg)]' : ''
-          }`}
+        className={`relative w-full h-full rounded-[30px] transition-transform duration-700 [transform-style:preserve-3d] lg:group-hover:[transform:rotateY(180deg)] group-focus-within:[transform:rotateY(180deg)] shadow-xl ${isFlipped ? '[transform:rotateY(180deg)]' : ''}`}
       >
-        {/* =======================
-            FRENTE DE LA TARJETA 
-        ======================= */}
-        <div className="absolute inset-0 w-full h-full [backface-visibility:hidden] rounded-[32px] overflow-hidden z-10 bg-[#0a0a0a]">
+        {/* Frente */}
+        <div className="absolute inset-0 [backface-visibility:hidden] rounded-[30px] overflow-hidden bg-[#111]">
+          <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${imagenFondo})` }} />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#111] from-[8%] via-[#111]/35 via-55% to-transparent" />
 
-          {/* Imagen de fondo con respiración (zoom lento en hover) */}
-          <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${imagenFondo})` }}  />
+          {servicio.destacada && (
+            <span className="absolute top-5 right-5 flex items-center gap-1.5 rounded-full bg-[#d7f250] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#131313]">
+              <Star size={11} fill="currentColor" /> Destacada
+            </span>
+          )}
 
-          {/* Gradiente Dark Glass */}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/50 to-transparent opacity-95" />
-
-          <div className="relative flex flex-col justify-between h-full p-6 sm:p-8">
-
-            {/* Badges Glassmorphism */}
-            <div className="flex justify-start items-start w-full">
-              {servicio.destacada && (
-                <span className="bg-black/40 border border-white/10 text-[#d7f250] px-3 py-1.5 rounded-full text-[10px] font-black tracking-[0.15em] uppercase shadow-lg flex items-center gap-1.5">
-                  <Star size={12} fill="currentColor" /> Destacada
-                </span>
-              )}
-            </div>
-
-            {/* Títulos y CTA Visual */}
-            <div className="mt-auto">
-              <h3 className="text-white text-3xl sm:text-4xl lg:text-5xl font-principal font-bold uppercase tracking-tight mb-3 leading-[1.05] drop-shadow-2xl wrap-break-word">
-                {tituloVisible(servicio.titulo)}
-              </h3>
-            </div>
+          <div className="absolute inset-x-6 bottom-5 sm:inset-x-7">
+            <h3 className="font-principal text-4xl sm:text-5xl font-bold uppercase leading-[0.95] tracking-tight text-white wrap-break-word">
+              {titulo}
+            </h3>
+            <span className="mt-2 block font-cursiva text-2xl text-[#d7f250]">ver más ↻</span>
           </div>
         </div>
 
-        {/* =======================
-            REVERSO DE LA TARJETA 
-        ======================= */}
-        <div className="absolute inset-0 w-full h-full [backface-visibility:hidden] [transform:rotateY(180deg)_translateZ(1px)] z-20 rounded-[32px] overflow-hidden bg-[#0a0a0a]">
-          <div
-            className="absolute inset-0 bg-cover bg-center blur-xs scale-125 opacity-100 mix-blend-screen"
-            style={{ backgroundImage: `url(${imagenFondo})` }}
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#0a0a0a]/20 via-[#0a0a0a]/80 to-[#0a0a0a]" />
+        {/* Dorso: la misma foto difuminada, más oscura hacia abajo */}
+        <div className="absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)_translateZ(1px)] rounded-[30px] overflow-hidden bg-[#111]">
+          <div className="absolute inset-0 bg-cover bg-center blur-[6px] scale-125" style={{ backgroundImage: `url(${imagenFondo})` }} />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#111]/25 via-[#111]/80 via-45% to-[#111] to-[92%]" />
 
-          {/* Contenido */}
-          <div className="relative z-10 h-full flex flex-col p-6 sm:p-8">
-
-            {/* Bloque superior que desliza hacia arriba */}
-            <div className={`flex-1 flex flex-col justify-center transition-all duration-800 delay-100 ${isFlipped ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8 lg:group-hover:opacity-100 lg:group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0'}`}>
-              <h4 className="text-[#d7f250] text-2xl sm:text-3xl font-principal font-bold uppercase tracking-tight mb-2 sm:mb-4 leading-tight text-center drop-shadow-md wrap-break-word">
-                {tituloVisible(servicio.titulo)}
+          <div className="relative z-10 flex h-full flex-col p-6 sm:p-7 text-center text-white">
+            <div className={`pt-4 sm:pt-7 transition-all duration-700 delay-100 ${aparecer}`}>
+              <h4 className="font-principal text-2xl sm:text-[34px] font-bold uppercase leading-none tracking-tight text-[#d7f250] wrap-break-word">
+                {titulo}
               </h4>
-              <p className="text-gray-200 text-xs sm:text-[15px] mb-4 sm:mb-6 line-clamp-4 sm:line-clamp-4 leading-relaxed font-medium drop-shadow-md wrap-break-word">
+              <p className="mt-4 text-[13px] sm:text-[15px] leading-relaxed text-gray-300 line-clamp-4 sm:line-clamp-5 wrap-break-word">
                 {servicio.descripcionCard || 'Descripción no disponible.'}
               </p>
-
-              {/* 👇 SOLUCIÓN: Grilla de 3 columnas para todas las pantallas y contenido centrado 👇 */}
-              <div className="grid grid-cols-3 gap-2 sm:gap-3 mt-auto mb-4 sm:mb-8">
-                
-                <div className="flex flex-col items-center justify-center bg-white/5 border border-white/10 rounded-xl sm:rounded-2xl p-2 sm:p-3 backdrop-blur-sm text-center">
-                  <PlaySquare className="text-[#d7f250] w-4 h-4 mb-1 sm:mb-1.5" />
-                  <span className="text-white font-black text-[10px] sm:text-sm leading-none mb-1">{cantidadVideos}</span>
-                  <span className="text-gray-400 text-[7px] sm:text-[9px] uppercase tracking-widest font-bold">Videos</span>
-                </div>
-                
-                <div className="flex flex-col items-center justify-center bg-white/5 border border-white/10 rounded-xl sm:rounded-2xl p-2 sm:p-3 backdrop-blur-sm text-center">
-                  <Clock className="text-[#d7f250] w-4 h-4 mb-1 sm:mb-1.5" />
-                  <span className="text-white font-black text-[10px] sm:text-sm leading-none mb-1">{duracionTotal}</span>
-                  <span className="text-gray-400 text-[7px] sm:text-[9px] uppercase tracking-widest font-bold">Total</span>
-                </div>
-                
-                <div className="flex flex-col items-center justify-center bg-white/5 border border-white/10 rounded-xl sm:rounded-2xl p-2 sm:p-3 backdrop-blur-sm text-center">
-                  <CalendarDays className="text-[#d7f250] w-4 h-4 mb-1 sm:mb-1.5" />
-                  <span className="text-white font-black text-[10px] sm:text-sm leading-none mb-1">{MESES_ACCESO} meses</span>
-                  <span className="text-gray-400 text-[7px] sm:text-[9px] uppercase tracking-widest font-bold">Acceso por mes</span>
-                </div>
-
-              </div>
             </div>
 
-            {/* Botón Inferior Magnético */}
-            <div className={`mt-auto transition-all duration-700 delay-200 ${isFlipped ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8 lg:group-hover:opacity-100 lg:group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0'}`}>
-              {precioPrimerMes !== null && (
-                <p className="mb-2 text-center text-xs font-bold text-white sm:text-sm">Mes {primerMes!.numero}: {formatearPrecio(precioPrimerMes, moneda)}</p>
-              )}
+            <div className={`mt-auto transition-all duration-700 delay-200 ${aparecer}`}>
+              <dl className="mb-5 grid grid-cols-3 border-t border-white/15 pt-4">
+                {datos.map(({ valor, nombre }) => (
+                  // El valor se ve arriba del nombre; en el código va primero el nombre (dt antes que dd).
+                  <div key={nombre} className="flex flex-col-reverse">
+                    <dt className="mt-1.5 text-[9px] sm:text-[10px] uppercase tracking-[0.14em] text-gray-400">{nombre}</dt>
+                    <dd className="font-principal text-xl sm:text-[26px] font-bold leading-none">{valor}</dd>
+                  </div>
+                ))}
+              </dl>
               {/* Con teclado: al llegar con Tab a este enlace la tarjeta se da vuelta (focus-within). */}
               <Link
                 to={`/categorias/${servicio.id}`}
                 onClick={(e) => e.stopPropagation()}
-                aria-label={`Ver la clase ${tituloVisible(servicio.titulo)}`}
-                className="group/btn flex items-center justify-center w-full bg-[#d7f250] outline-none focus-visible:ring-4 focus-visible:ring-white/70 text-[#131313] font-black rounded-2xl px-6 py-3 sm:py-5 transition-all duration-300 hover:bg-white hover:shadow-[0_0_30px_rgba(215,242,80,0.3)] uppercase tracking-widest text-xs sm:text-sm"
+                aria-label={`Ver la clase ${titulo}`}
+                className="group/btn flex items-center justify-between rounded-2xl bg-[#d7f250] px-5 py-3.5 sm:py-4 font-principal text-base sm:text-lg font-bold uppercase tracking-wide text-[#131313] outline-none transition-colors duration-300 hover:bg-white focus-visible:ring-4 focus-visible:ring-white/70"
               >
-                Ver Masterclass
-                <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 ml-2 transition-transform duration-300 group-hover/btn:translate-x-2" />
+                Ver clase
+                <ArrowRight className="w-5 h-5 transition-transform duration-300 group-hover/btn:translate-x-1.5" />
               </Link>
             </div>
-
           </div>
         </div>
       </div>
     </div>
   );
-};  
+};

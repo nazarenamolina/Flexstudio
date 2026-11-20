@@ -1,7 +1,7 @@
 import { Fragment, useState } from 'react';
 import { Transition } from '@headlessui/react';
 import { ShoppingCart, X, ArrowRight, Trash2 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useCartStore } from '../store/cartStore';
 import { useMoneda } from '../hooks/useMoneda';
 import { useSincronizarCarrito } from '../hooks/useSincronizarCarrito';
@@ -18,7 +18,10 @@ export const FloatingCart = () => {
   const [minimizado, setMinimizado] = useState(true);
   useSincronizarCarrito();
 
-  if (cartItems.length === 0) return null;
+  const { pathname } = useLocation();
+
+  // En el carrito y el checkout ya se ve la compra: el botón flotante tapaba el resumen y los campos.
+  if (cartItems.length === 0 || pathname === '/carrito' || pathname.startsWith('/checkout')) return null;
 
   const total = cartItems.reduce((acc, item) => {
     const precio = moneda === 'ARS' ? item.precioArs : item.precioUsd;

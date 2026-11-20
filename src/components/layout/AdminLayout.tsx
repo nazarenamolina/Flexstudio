@@ -102,7 +102,7 @@ export const AdminLayout = () => {
           )}
         </AnimatePresence>
 
-        <div className="flex-1 overflow-y-auto p-4 md:p-8">
+        <div className="flex-1 overflow-y-auto px-4 pt-4 pb-6 md:px-8 md:pt-6">
           <ContenidoSeguro oscuro>
             <Outlet />
           </ContenidoSeguro>

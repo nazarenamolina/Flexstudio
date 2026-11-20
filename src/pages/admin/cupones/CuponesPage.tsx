@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Edit2, Loader2, Pause, Play, Plus, Tag, Trash2, X } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -14,12 +14,14 @@ import { ErrorCargaAdmin } from '../../../components/ErrorCargaAdmin';
 import { formatearPrecio } from '../../../precios';
 import { tituloVisible } from '../../../titulos';
 
+import { campoAdmin } from '../../../estilosAdmin';
+import { SelectAdmin } from '../../../components/SelectAdmin';
 const ZONA = 'America/Argentina/Buenos_Aires';
 const PORCENTAJE_MAXIMO = 90;
 const claveCupones = ['cupones'] as const;
 
 const labelClass = 'block text-sm font-bold text-gray-400 mb-2';
-const inputClass = 'w-full bg-[#131313]/40 border border-gray-400 focus:border-[#d7f250] focus:ring-1 focus:ring-[#d7f250]/50 rounded-xl px-4 py-3 text-white placeholder-gray-600 outline-none transition-all shadow-sm';
+const inputClass = campoAdmin;
 
 interface FormCupon {
   codigo: string;
@@ -151,7 +153,7 @@ export const CuponesPage = () => {
   });
 
   return (
-    <div className="mx-auto max-w-7xl p-4 sm:p-6 md:p-8">
+    <div className="mx-auto max-w-7xl pb-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="flex items-center gap-3 font-principal text-3xl font-black text-white md:text-5xl">
@@ -195,10 +197,18 @@ export const CuponesPage = () => {
             </div>
             <div>
               <label htmlFor="cupon-tipo" className={labelClass}>Tipo de descuento</label>
-              <select id="cupon-tipo" {...register('tipo')} className={`${inputClass} appearance-none cursor-pointer`}>
-                <option value="PORCENTAJE" className="bg-[#131313]">Porcentaje</option>
-                <option value="MONTO_FIJO" className="bg-[#131313]">Monto fijo</option>
-              </select>
+              <Controller
+                control={control}
+                name="tipo"
+                render={({ field }) => (
+                  <SelectAdmin
+                    id="cupon-tipo"
+                    value={field.value}
+                    onChange={field.onChange}
+                    opciones={[{ valor: 'PORCENTAJE', texto: 'Porcentaje' }, { valor: 'MONTO_FIJO', texto: 'Monto fijo' }]}
+                  />
+                )}
+              />
             </div>
 
             {tipo === 'PORCENTAJE' ? (

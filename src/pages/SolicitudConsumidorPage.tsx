@@ -17,6 +17,7 @@ const esquema = z.object({
   correo: z.string().trim().email('Ingresá un correo electrónico válido').max(255, 'El correo es muy largo'),
   numeroComprobante: z.string().trim().max(40, 'El número es muy largo (máximo 40 caracteres)'),
   detalle: z.string().trim().max(1000, 'El mensaje es muy largo (máximo 1000 caracteres)'),
+  eliminarCuenta: z.boolean(),
 });
 
 type ValoresFormulario = z.infer<typeof esquema>;
@@ -74,7 +75,7 @@ export const SolicitudConsumidorPage = ({ tipo }: { tipo: TipoSolicitud }) => {
   const [error, setError] = useState<string | null>(null);
   const { register, handleSubmit, getValues, formState: { errors, isSubmitting } } = useForm<ValoresFormulario>({
     resolver: zodResolver(esquema),
-    defaultValues: { nombre: '', correo: '', numeroComprobante: '', detalle: '' },
+    defaultValues: { nombre: '', correo: '', numeroComprobante: '', detalle: '', eliminarCuenta: false },
   });
 
   const enviar = async (datos: ValoresFormulario) => {
@@ -91,6 +92,7 @@ export const SolicitudConsumidorPage = ({ tipo }: { tipo: TipoSolicitud }) => {
         correo: datos.correo,
         numeroComprobante: datos.numeroComprobante || undefined,
         detalle: datos.detalle || undefined,
+        eliminarCuenta: tipo === 'BAJA' ? datos.eliminarCuenta : undefined,
         captchaToken,
       });
       setCodigo(respuesta.codigo);
@@ -112,6 +114,11 @@ export const SolicitudConsumidorPage = ({ tipo }: { tipo: TipoSolicitud }) => {
             <p className="text-lg font-semibold">{textos.exito}</p>
             <p className="text-neutral-600">Este es el código de identificación de tu pedido:</p>
             <p className="rounded-xl bg-[#131313] px-6 py-3 font-principal text-2xl font-bold tracking-widest text-[#d7f250]">{codigo}</p>
+            {tipo === 'BAJA' && getValues('eliminarCuenta') && (
+              <p className="text-sm text-neutral-700">
+                Si hay una cuenta con ese correo, te mandamos otro correo para <strong>confirmar la baja de la cuenta</strong>. Hasta que no lo confirmes, la cuenta sigue igual.
+              </p>
+            )}
             <p className="text-sm text-neutral-600">
               También te lo enviamos a <strong className="break-all">{getValues('correo')}</strong>. Vamos a responderte a ese correo y, por seguridad, podemos pedirte que confirmes algún dato. Si no lo ves, revisá la carpeta de spam.
             </p>
@@ -161,6 +168,15 @@ export const SolicitudConsumidorPage = ({ tipo }: { tipo: TipoSolicitud }) => {
                 />
                 {errors.detalle && <p id="solicitud-detalle-error" role="alert" className={claseError}>{errors.detalle.message}</p>}
               </div>
+
+              {tipo === 'BAJA' && (
+                <label className="flex cursor-pointer gap-3 rounded-2xl border border-neutral-200 bg-white/70 p-4">
+                  <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-[#131313]" {...register('eliminarCuenta')} />
+                  <span className="text-sm leading-relaxed text-neutral-700">
+                    <strong className="text-[#131313]">Quiero dar de baja mi cuenta.</strong> Te enviamos un correo a la casilla de tu cuenta para confirmarlo; se elimina 7 días después y hasta entonces podés desestimar la baja.
+                  </span>
+                </label>
+              )}
 
               {error && <p role="alert" className={claseAvisoError}>{error}</p>}
 

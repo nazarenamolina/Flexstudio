@@ -10,6 +10,8 @@ export interface DatosSolicitud {
   correo: string;
   numeroComprobante?: string;
   detalle?: string;
+  /** Solo en el botón de baja: manda además el correo para confirmar la baja de la cuenta. */
+  eliminarCuenta?: boolean;
   captchaToken: string;
 }
 
