@@ -42,10 +42,12 @@ const EditarCategoriaPage = cargar(() => import('../pages/admin/categorias/Edita
 const AdminVideosPage = cargar(() => import('../pages/admin/videos/AdminVideosPage'), 'AdminVideosPage');
 const NuevoVideoPage = cargar(() => import('../pages/admin/videos/NuevoVideoPage'), 'NuevoVideoPage');
 const EditarVideoPage = cargar(() => import('../pages/admin/videos/EditarVideoPage'), 'EditarVideoPage');
+const SobreMiAdminPage = cargar(() => import('../pages/admin/sobre-mi/SobreMiAdminPage'), 'SobreMiAdminPage');
 const HeroAdminPage = cargar(() => import('../pages/admin/hero/HeroAdminPage'), 'HeroAdminPage');
 const CuponesPage = cargar(() => import('../pages/admin/cupones/CuponesPage'), 'CuponesPage');
 const SolicitudesPage = cargar(() => import('../pages/admin/solicitudes/SolicitudesPage'), 'SolicitudesPage');
 const SolicitudConsumidorPage = cargar(() => import('../pages/SolicitudConsumidorPage'), 'SolicitudConsumidorPage') as ComponentType<{ tipo: 'ARREPENTIMIENTO' | 'BAJA' }>;
+const SobreMiPage = cargar(() => import('../pages/SobreMiPage'), 'SobreMiPage');
 const AtencionConsumidorPage = cargar(() => import('../pages/AtencionConsumidorPage'), 'AtencionConsumidorPage');
 const BajaCuentaPage = cargar(() => import('../pages/BajaCuentaPage'), 'BajaCuentaPage');
 
@@ -83,6 +85,7 @@ export const AppRouter = () => {
           <Route element={<LayoutConNav />}>
             <Route path='/' element={<HomePage />} />
             <Route path='/categorias/:id' element={<Categorias />} />
+            <Route path='/sobre-mi' element={<SobreMiPage />} />
             <Route path='/terminos-condiciones' element={<TerminosCondiciones />} />
             <Route path='/politica-de-privacidad' element={<PoliticaPrivacidad />} />
             {/* Públicas a propósito: la Disposición 954/2025 prohíbe exigir registración. */}
@@ -131,6 +134,7 @@ export const AppRouter = () => {
               <Route path="videos/nuevo" element={<NuevoVideoPage />} />
               <Route path="videos/editar/:id" element={<EditarVideoPage />} />
               <Route path="carrusel" element={<HeroAdminPage />} />
+              <Route path="sobre-mi" element={<SobreMiAdminPage />} />
               <Route path="cupones" element={<CuponesPage />} />
               <Route path="solicitudes" element={<SolicitudesPage />} />
             </Route>

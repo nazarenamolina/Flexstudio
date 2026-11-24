@@ -14,7 +14,7 @@ import { DatosCurso } from "../components/DatosCurso";
 import { ListaMeses } from "../components/ListaMeses";
 import { claveEstadosModulos } from "../hooks/useSincronizarCarrito";
 import { obtenerEstadosModulosRequest } from "../api/modulos";
-import { estadosParaVisitante, MESES_ACCESO, nombreModulo, type ModuloConEstado } from "../modulos";
+import { estadosParaVisitante, nombreModulo, type ModuloConEstado } from "../modulos";
 import { precioEn, formatearPrecio } from "../precios";
 import { IMAGEN_RESPALDO_CLASE, optimizarCloudinary } from "../imagenes";
 import { claseTarjeta, claseBotonPrincipal } from "./auth/estilos";
@@ -113,7 +113,7 @@ const CategoriaDetailPage = () => {
     });
     toast.success((t) => (
       <span className="flex items-center gap-3">
-        {reemplaza ? `Se compra de a un mes: ahora tu carrito tiene "${nombre}".` : `Agregaste "${nombre}" al carrito.`}
+        {reemplaza ? `Se compra de a un entrenamiento: ahora tu carrito tiene "${nombre}".` : `Agregaste "${nombre}" al carrito.`}
         <button
           type="button"
           onClick={() => { toast.dismiss(t.id); navigate('/carrito'); }}
@@ -133,7 +133,7 @@ const CategoriaDetailPage = () => {
     </button>
   ) : siguienteParaComprar?.pagoEnProceso ? (
     <a href="#meses" className={`${botonLima} bg-amber-100 text-[#161616] hover:bg-white`}>
-      Pago del Mes {siguienteParaComprar.numero} en proceso
+      Pago del entrenamiento {siguienteParaComprar.numero} en proceso
     </a>
   ) : siguienteParaComprar ? (
     <button
@@ -145,7 +145,7 @@ const CategoriaDetailPage = () => {
       {cargandoMoneda ? 'Calculando precio…'
         : precio === null ? 'No disponible en tu moneda'
         : estaEnCarrito ? <><Check size={20} /> Ya está en tu carrito</>
-        : <><ShoppingCart size={20} /> Agregar Mes {siguienteParaComprar.numero} · {formatearPrecio(precio, moneda)}</>}
+        : <><ShoppingCart size={20} /> Agregar entrenamiento {siguienteParaComprar.numero} · {formatearPrecio(precio, moneda)}</>}
     </button>
   ) : (
     <span className={`${botonLima} bg-white text-[#161616] opacity-80 cursor-default`}>Próximamente</span>
@@ -194,7 +194,7 @@ const CategoriaDetailPage = () => {
                 </a>
               ) : modulos.length > 0 && (
                 <a href="#meses" className={`${botonLima} text-white shadow-[inset_0_0_0_2px_rgba(255,255,255,.35)] hover:bg-white hover:text-[#161616]`}>
-                  Ver meses
+                  Ver entrenamientos
                 </a>
               )}
             </div>
@@ -271,9 +271,9 @@ const CategoriaDetailPage = () => {
       {modulos.length > 0 && (
         <section id="meses" className="scroll-mt-28 pt-20 md:pt-28">
           <div className={contenedor}>
-            <TituloSeccion tamano="mediano" cursiva="de a uno, a tu ritmo">Meses</TituloSeccion>
+            <TituloSeccion tamano="mediano" cursiva="de a uno, a tu ritmo">Entrenamientos</TituloSeccion>
             <p className="mt-4 max-w-[62ch] leading-[1.7] text-[#5d5a52]">
-              Vas sumando de a un mes y cada uno te queda disponible por {MESES_ACCESO} meses, así lo hacés con calma. Cuando terminás los videos de un mes, se desbloquea el siguiente para que sigas avanzando.
+              Empezá por el primer entrenamiento y agarrale la mano a las bases a tu ritmo. Cuando completes los videos, vas a poder continuar con el siguiente para seguir progresando correctamente hacia lo que querés lograr.
             </p>
             <ListaMeses idCategoria={categoria.id} modulos={modulos} idEnCarrito={idEnCarrito} onAgregar={handleAgregarAlCarrito} />
           </div>
@@ -293,7 +293,7 @@ const CategoriaDetailPage = () => {
             </Link>
           ) : siguienteParaComprar && (
             <a href="#meses" className={`${botonLima} shrink-0 bg-[#d7f250] text-[#161616] hover:bg-white`}>
-              {siguienteParaComprar.numero === 1 ? 'Empezar con el Mes 1' : `Seguir con el Mes ${siguienteParaComprar.numero}`} <ArrowRight size={20} />
+              {siguienteParaComprar.numero === 1 ? 'Empezar con el entrenamiento 1' : `Seguir con el entrenamiento ${siguienteParaComprar.numero}`} <ArrowRight size={20} />
             </a>
           )}
         </div>

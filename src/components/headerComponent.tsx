@@ -149,6 +149,15 @@ export const HeaderComponent = () => {
                 </div>
               </div>
 
+              {/* ======================= SOBRE MÍ ======================= */}
+              <Link
+                to="/sobre-mi"
+                onClick={cerrarMenus}
+                className="flex items-center text-[16px] lg:text-[14px] font-bold text-gray-600 hover:text-black hover:bg-gray-50 lg:hover:bg-transparent rounded-xl px-4 py-3.5 lg:px-0 lg:py-2.5 transition-all"
+              >
+                Sobre mí
+              </Link>
+
               {/* ======================= CARRITO ======================= */}
               <Link
                 to="/carrito"

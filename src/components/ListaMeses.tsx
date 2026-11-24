@@ -49,10 +49,10 @@ export const ListaMeses = ({ idCategoria, modulos, idEnCarrito, onAgregar }: Pro
                 <span className={`font-principal text-[44px] font-bold leading-none ${bloqueado ? 'text-transparent [-webkit-text-stroke:1.5px_#b9b6ad]' : 'text-[#161616]'}`}>
                   {String(modulo.numero).padStart(2, '0')}
                 </span>
-                <small className="text-[11px] font-bold tracking-[0.14em] text-[#5d5a52]">MES</small>
+                <small className="text-[11px] font-bold tracking-[0.14em] text-[#5d5a52]">ENTRENAMIENTO</small>
               </div>
               <h3 className={`mt-2.5 font-principal text-[22px] font-bold uppercase leading-[1.05] ${bloqueado ? 'text-[#8a877f]' : 'text-[#161616]'}`}>
-                {modulo.titulo?.trim() || `Mes ${modulo.numero}`}
+                {modulo.titulo?.trim() || `Entrenamiento ${modulo.numero}`}
               </h3>
               {modulo.descripcion && <p className="mt-1.5 text-sm leading-relaxed text-[#5d5a52]">{modulo.descripcion}</p>}
               <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-xs font-bold uppercase tracking-[0.04em] text-[#5d5a52]">
@@ -105,7 +105,7 @@ export const ListaMeses = ({ idCategoria, modulos, idEnCarrito, onAgregar }: Pro
 
                 {modulo.estado === 'BLOQUEADO' && (
                   <p className="flex items-center gap-2 text-[13px] font-bold text-[#5d5a52]">
-                    <Lock size={17} className="shrink-0" /> Se desbloquea cuando termines el Mes {modulo.requiereNumero}
+                    <Lock size={17} className="shrink-0" /> Lo podés sumar cuando termines el entrenamiento {modulo.requiereNumero}
                   </p>
                 )}
 
@@ -125,7 +125,7 @@ export const ListaMeses = ({ idCategoria, modulos, idEnCarrito, onAgregar }: Pro
           aria-expanded={abierta}
           className={`mx-auto mt-5.5 flex items-center gap-2 rounded-[14px] border-2 border-[#161616] px-5 py-3 font-principal text-[15px] font-bold uppercase tracking-wide text-[#161616] transition-colors hover:bg-[#161616] hover:text-white cursor-pointer ${modulos.length <= VISIBLES_ESCRITORIO ? 'md:hidden' : ''}`}
         >
-          {abierta ? 'Ver menos' : `Ver los ${modulos.length} meses`}
+          {abierta ? 'Ver menos' : `Ver los ${modulos.length} entrenamientos`}
           <ChevronDown size={18} className={`transition-transform ${abierta ? 'rotate-180' : ''}`} />
         </button>
       )}

@@ -5,7 +5,8 @@ export const contenedorPublico = 'mx-auto w-full max-w-[1280px] px-5 md:px-7';
 
 const TAMANO = {
   grande: 'text-[clamp(3.6rem,8vw,8rem)]',
-  mediano: 'text-[clamp(3rem,6vw,6rem)]',
+  // En celulares chicos baja un poco para que entren palabras largas como "Entrenamientos".
+  mediano: 'text-[clamp(2.4rem,12.5vw,3rem)] sm:text-[clamp(3rem,6vw,6rem)]',
 } as const;
 
 interface Props {
