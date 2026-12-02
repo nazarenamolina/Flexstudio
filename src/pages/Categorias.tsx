@@ -148,7 +148,17 @@ const CategoriaDetailPage = () => {
       {cargandoMoneda ? 'Calculando precio…'
         : precio === null ? 'No disponible en tu moneda'
         : estaEnCarrito ? <><Check size={20} /> Ya está en tu carrito</>
-        : <><ShoppingCart size={20} /> Agregar entrenamiento {siguienteParaComprar.numero} · {formatearPrecio(precio, moneda)}</>}
+        : (
+          <>
+            <ShoppingCart size={20} className="shrink-0" />
+            {/* Celular: el precio va entero en su propia línea. Computadora: todo en una línea. */}
+            <span className="max-sm:text-center">
+              Agregar entrenamiento {siguienteParaComprar.numero}
+              <span className="max-sm:hidden"> · </span>
+              <span className="whitespace-nowrap max-sm:block">{formatearPrecio(precio, moneda)}</span>
+            </span>
+          </>
+        )}
     </button>
   ) : (
     <span className={`${botonLima} bg-white text-[#161616] opacity-80 cursor-default`}>Próximamente</span>
@@ -169,12 +179,12 @@ const CategoriaDetailPage = () => {
         {/* Celular: la foto ocupa un alto fijo arriba y el texto va siempre debajo, sobre fondo oscuro, aunque la descripción sea larga. */}
         <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[361px] bg-[linear-gradient(180deg,rgba(17,17,17,.35)_0%,rgba(17,17,17,.05)_35%,rgba(17,17,17,.4)_70%,#111_100%)] md:inset-0 md:h-auto md:bg-[linear-gradient(90deg,#111_0%,rgba(17,17,17,.85)_38%,rgba(17,17,17,.15)_75%),linear-gradient(0deg,#111_0%,transparent_35%)]" />
 
-        <div className={`${contenedor} relative flex flex-col pt-28 pb-9 md:min-h-[660px] md:pt-32 md:pb-13`}>
+        <div className={`${contenedor} relative flex flex-col pt-[76px] pb-9 md:min-h-[660px] md:pt-32 md:pb-13`}>
           <Link to="/#clases" className="inline-flex items-center gap-2 self-start text-sm text-[#cfcfcf] transition-colors hover:text-[#d7f250] max-md:rounded-full max-md:bg-black/45 max-md:px-3 max-md:py-1.5 max-md:text-white max-md:backdrop-blur-sm">
             <ArrowLeft size={16} /> Todas las clases
           </Link>
 
-          <ScrollReveal direction="up" className="mt-[170px] md:mt-auto md:pt-10">
+          <ScrollReveal direction="up" className="mt-[206px] md:mt-auto md:pt-10">
             <span className="text-xs font-bold uppercase tracking-[0.12em] text-[#d7f250]">Clase online · A tu ritmo</span>
             <h1 className="mt-3 leading-[0.9]">
               {primeraParte && (
