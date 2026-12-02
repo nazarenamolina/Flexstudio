@@ -1,197 +1,122 @@
-import { useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type MouseEvent } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Home, Users, LayoutDashboard, Video, LogOut, ChartNoAxesCombined, GalleryHorizontal, Inbox, Tag, UserRound, Camera, type LucideIcon } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { LogOut, House } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
-import { type Usuario } from '../../api/auth';
 import { useCerrarSesionAdmin } from '../../hooks/useCerrarSesionAdmin';
+import { GRUPOS_MENU_ADMIN, estaActivo } from './menuAdmin';
 
-export interface ItemMenuAdmin {
-  name: string;
-  path: string;
-  icon: LucideIcon;
-}
+const LOGO_BLANCO = 'https://res.cloudinary.com/dmp7mcwie/image/upload/f_auto,q_auto,c_limit,w_200/v1774490155/logofooter_u3j6cz.png';
 
- 
-
+/**
+ * Menú lateral del panel (computadora): el logo lleva al sitio, las secciones van en grupos y abajo
+ * queda la cuenta, con un menú para cerrar sesión. Si la pantalla es baja, se desplazan solo las
+ * secciones; el logo y la cuenta quedan siempre a la vista.
+ */
 export const Sidebar = () => {
   const usuario = useAuthStore((s) => s.usuario);
   const location = useLocation();
-  const handleLogout = useCerrarSesionAdmin();
+  const cerrarSesion = useCerrarSesionAdmin();
+  const secciones = useRef<HTMLElement>(null);
+  // Nombre de la sección al pasar el mouse: flota al costado, así el desplazamiento no lo recorta.
+  const [etiqueta, setEtiqueta] = useState<{ nombre: string; top: number; left: number } | null>(null);
+  const [cuentaAbierta, setCuentaAbierta] = useState(false);
+  const [sombras, setSombras] = useState({ arriba: false, abajo: false });
+  const cuenta = useRef<HTMLDivElement>(null);
 
-  const menuItems = [
-    { name: 'Inicio', path: '/', icon: Home },
-    { name: 'Dashboard', path: '/admin', icon: ChartNoAxesCombined },
-    { name: 'Clientes', path: '/admin/clientes', icon: Users },
-    { name: 'Categorías', path: '/admin/categorias', icon: LayoutDashboard },
-    { name: 'Videos', path: '/admin/videos', icon: Video },
-    { name: 'Carrusel', path: '/admin/carrusel', icon: GalleryHorizontal },
-    { name: 'Sobre mí', path: '/admin/sobre-mi', icon: UserRound },
-    { name: 'Instagram', path: '/admin/instagram', icon: Camera },
-    { name: 'Cupones', path: '/admin/cupones', icon: Tag },
-    { name: 'Solicitudes', path: '/admin/solicitudes', icon: Inbox },
-  ];
+  const mostrar = (e: MouseEvent<HTMLElement> | FocusEvent<HTMLElement>, nombre: string) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    setEtiqueta({ nombre, top: r.top + r.height / 2, left: r.right + 14 });
+  };
+  const ocultar = () => setEtiqueta(null);
+
+  // Desvanecido arriba o abajo cuando quedan secciones para desplazar.
+  const medirSombras = () => {
+    const s = secciones.current;
+    if (!s) return;
+    setSombras({ arriba: s.scrollTop > 4, abajo: s.scrollTop + s.clientHeight < s.scrollHeight - 4 });
+  };
+  useLayoutEffect(() => {
+    medirSombras();
+    window.addEventListener('resize', medirSombras);
+    return () => window.removeEventListener('resize', medirSombras);
+  }, []);
+
+  // El menú de la cuenta se cierra tocando afuera, con Esc o al ir a otra sección.
+  useEffect(() => {
+    if (!cuentaAbierta) return;
+    const afuera = (e: globalThis.MouseEvent) => { if (!cuenta.current?.contains(e.target as Node)) setCuentaAbierta(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setCuentaAbierta(false); };
+    document.addEventListener('mousedown', afuera);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('mousedown', afuera); document.removeEventListener('keydown', esc); };
+  }, [cuentaAbierta]);
+
+  const mascara = sombras.arriba && sombras.abajo ? '[mask-image:linear-gradient(transparent,#000_15%,#000_85%,transparent)]'
+    : sombras.abajo ? '[mask-image:linear-gradient(#000_85%,transparent)]'
+    : sombras.arriba ? '[mask-image:linear-gradient(transparent,#000_15%)]' : '';
+  const inicial = usuario?.nombre?.charAt(0).toUpperCase() || 'A';
 
   return (
-    <aside className="hidden md:flex fixed left-4 top-4 bottom-4 z-50 bg-[#1a1a1a] rounded-2xl shadow-2xl w-24 flex-col items-center py-6">
+    <aside className="hidden md:flex fixed left-4 top-4 bottom-4 z-50 w-24 flex-col items-center rounded-2xl bg-[#1a1a1a] pt-4 pb-3.5 shadow-2xl">
+      <Link to="/" aria-label="Flex Studio: ver el sitio" onMouseEnter={(e) => mostrar(e, 'Ver el sitio')} onMouseLeave={ocultar}
+        onFocus={(e) => mostrar(e, 'Ver el sitio')} onBlur={ocultar}
+        className="block w-[72px] shrink-0 rounded-lg pt-1 pb-2.5 opacity-95 outline-none hover:opacity-100 focus-visible:ring-2 focus-visible:ring-[#d7f250]">
+        <img src={LOGO_BLANCO} alt="" className="block w-full" />
+      </Link>
+      <div className="mt-2 mb-0.5 h-px w-11 shrink-0 bg-white/[0.08]" />
 
-      <nav className="flex-1 flex flex-col gap-3 w-full items-center">
-        {menuItems.map((item) => {
-          const isActive = (item.path === '/' || item.path === '/admin') 
-            ? location.pathname === item.path 
-            : location.pathname.startsWith(item.path);
-          return <SidebarItem key={item.name} item={item} isActive={isActive} />;
-        })}
+      <nav ref={secciones} onScroll={() => { ocultar(); medirSombras(); }}
+        className={`flex min-h-0 w-full flex-1 flex-col items-center overflow-y-auto py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${mascara}`}>
+        {GRUPOS_MENU_ADMIN.map((grupo, g) => (
+          <div key={grupo.rotulo} className={`flex flex-col items-center gap-1.5 ${g > 0 ? 'mt-2 w-[52px] border-t border-white/[0.08] pt-2.5' : 'w-full'}`}>
+            <span className="mb-0.5 text-[9px] font-bold uppercase leading-none tracking-[0.14em] text-neutral-600">{grupo.rotulo}</span>
+            {grupo.items.map(({ name, path, icon: Icono }) => {
+              const activo = estaActivo(path, location.pathname);
+              return (
+                <Link key={path} to={path} aria-label={name} aria-current={activo ? 'page' : undefined} onClick={() => setCuentaAbierta(false)}
+                  onMouseEnter={(e) => mostrar(e, name)} onMouseLeave={ocultar} onFocus={(e) => mostrar(e, name)} onBlur={ocultar}
+                  className={`grid h-11 w-11 shrink-0 place-items-center rounded-full transition-colors duration-150 outline-none hover:bg-[#d7f250] hover:text-[#111] focus-visible:bg-[#d7f250] focus-visible:text-[#111] ${activo ? 'bg-[#d7f250] text-[#131313]' : 'text-neutral-500'}`}>
+                  <Icono size={22} strokeWidth={activo ? 2.5 : 2} />
+                </Link>
+              );
+            })}
+          </div>
+        ))}
       </nav>
 
-      <div className="flex flex-col items-center gap-3 mt-auto shrink-0 w-full">
-        <SidebarProfile usuario={usuario} />
-        <SidebarLogout onLogout={handleLogout} />
-      </div>
-    </aside>
-  );
-};
-
-const SidebarItem = ({ item, isActive }: { item: ItemMenuAdmin, isActive: boolean }) => {
-  const [isHovered, setIsHovered] = useState(false);
-  const Icon = item.icon;
-
-  return (
-    <div 
-      className="relative w-12 h-12"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-    >
-      {/* Usamos motion.div nativo para que la física del resorte funcione perfecto */}
-      <motion.div
-        layout
-        animate={{ 
-          width: isHovered ? "auto" : 48,
-          backgroundColor: isHovered ? "#d7f250" : (isActive ? "#d7f250" : "transparent"),
-          borderColor: isHovered ? "#d7f250" : (isActive ? "rgba(215, 242, 80, 0.4)" : "transparent"),
-        }}
-        transition={{ type: "spring", stiffness: 400, damping: 25 }}
-        className="absolute left-0 top-0 h-12 rounded-full overflow-hidden z-20 border"
-        style={{ zIndex: isHovered ? 50 : 20 }}
-      >
-        {/* El Link normal va por dentro ocupando el 100% del espacio */}
-        {/* El nombre solo se ve al pasar el mouse: con teclado o lector de pantalla lo da aria-label. */}
-        <Link
-          to={item.path}
-          aria-label={item.name}
-          aria-current={isActive ? 'page' : undefined}
-          onFocus={() => setIsHovered(true)}
-          onBlur={() => setIsHovered(false)}
-          className="flex items-center w-full h-full rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#d7f250]"
-        >
-          
-          <div className="w-12 h-12 shrink-0 flex items-center justify-center transition-colors duration-200">
-            <Icon 
-              size={24} 
-              strokeWidth={isActive || isHovered ? 2.5 : 2} 
-              className={isHovered ? 'text-black' : (isActive ? 'text-[#131313]' : 'text-neutral-600')} 
-            />
+      {/* Cuenta: tu inicial; al tocarla, el menú con tus datos y cerrar sesión */}
+      <div ref={cuenta} className="relative mt-2.5 shrink-0">
+        <button type="button" onClick={() => { setCuentaAbierta((a) => !a); ocultar(); }} aria-haspopup="menu" aria-expanded={cuentaAbierta}
+          aria-label="Tu cuenta" onMouseEnter={(e) => !cuentaAbierta && mostrar(e, 'Tu cuenta')} onMouseLeave={ocultar}
+          className={`grid h-11 w-11 place-items-center rounded-full bg-[#7D39EB] pt-0.5 text-xl font-black leading-none text-white outline-offset-[3px] cursor-pointer hover:outline-2 hover:outline-[#a78bfa] focus-visible:outline-2 focus-visible:outline-[#a78bfa] ${cuentaAbierta ? 'outline-2 outline-[#a78bfa]' : ''}`}>
+          {inicial}
+        </button>
+        {cuentaAbierta && (
+          <div role="menu" className="absolute bottom-0 left-[calc(100%+30px)] z-[70] w-64 rounded-2xl border border-white/10 bg-[#1c1c1f] p-2 shadow-2xl">
+            <div className="mb-1.5 flex items-center gap-2.5 border-b border-white/[0.08] px-2.5 pt-2.5 pb-3">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#7D39EB] font-black text-white">{inicial}</span>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-bold text-white">{usuario?.nombre ?? 'Admin'}</p>
+                <p className="truncate text-[11px] font-bold uppercase tracking-wide text-[#d7f250]">{usuario?.correo}</p>
+              </div>
+            </div>
+            <Link to="/" role="menuitem" onClick={() => setCuentaAbierta(false)} className="flex items-center gap-2.5 rounded-xl px-2.5 py-2.5 text-[13px] font-semibold text-gray-200 hover:bg-white/[0.06]">
+              <House size={18} /> Ver el sitio
+            </Link>
+            <button type="button" role="menuitem" onClick={cerrarSesion}
+              className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2.5 text-left text-[13px] font-semibold text-red-400 hover:bg-[#9a0002] hover:text-white cursor-pointer">
+              <LogOut size={18} /> Cerrar sesión
+            </button>
           </div>
-          
-          <AnimatePresence>
-            {isHovered && (
-              <motion.span
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -10, transition: { duration: 0.1 } }}
-                className="font-principal font-black tracking-widest uppercase text-xs whitespace-nowrap pr-6 text-black"
-              >
-                {item.name}
-              </motion.span>
-            )}
-          </AnimatePresence>
+        )}
+      </div>
 
-        </Link>
-      </motion.div>
-    </div>
-  );
-};
-
-const SidebarProfile = ({ usuario }: { usuario: Usuario | null }) => {
-  const [isHovered, setIsHovered] = useState(false);
-
-  return (
-    <div 
-      className="relative w-12 h-12"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-    >
-      <motion.div
-        layout
-        animate={{ width: isHovered ? "auto" : 48 }}
-        transition={{ type: "spring", stiffness: 400, damping: 25 }}
-        className="absolute left-0 top-0 flex items-center h-12 rounded-full overflow-hidden bg-[#7D39EB] border border-[#7D39EB]/50 cursor-pointer"
-        style={{ zIndex: isHovered ? 50 : 20 }}
-      >
-        <div className="w-12 h-12 shrink-0 flex items-center justify-center text-white font-black text-xl leading-none pt-0.5">
-          {usuario?.nombre?.charAt(0).toUpperCase() || 'A'}
-        </div>
-        
-        <AnimatePresence>
-          {isHovered && (
-            <motion.div
-              initial={{ opacity: 0, x: -10 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -10, transition: { duration: 0.1 } }}
-              className="flex flex-col justify-center whitespace-nowrap pr-8"
-            >
-              <span className="text-white text-sm font-bold leading-tight">{usuario?.nombre}</span>
-              <span className="text-[#d7f250] text-[10px] font-bold pt-1 uppercase tracking-wider leading-tight">{usuario?.correo}</span>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </motion.div>
-    </div>
-  );
-};
-
-const SidebarLogout = ({ onLogout }: { onLogout: () => void }) => {
-  const [isHovered, setIsHovered] = useState(false);
-
-  return (
-    <div 
-      className="relative w-12 h-12"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-    >
-      <motion.button
-        type="button"
-        aria-label="Cerrar sesión"
-        onFocus={() => setIsHovered(true)}
-        onBlur={() => setIsHovered(false)}
-        onClick={onLogout}
-        layout
-        animate={{ 
-          width: isHovered ? "auto" : 48,
-          backgroundColor: isHovered ? "#9a0002" : "transparent",
-          borderColor: isHovered ? "#9a0002" : "transparent",
-        }}
-        transition={{ type: "spring", stiffness: 400, damping: 25 }}
-        className="absolute left-0 top-0 flex items-center h-12 rounded-full overflow-hidden border text-[#9a0002] hover:text-white cursor-pointer"
-        style={{ zIndex: isHovered ? 50 : 20 }}
-      >
-        <div className="w-12 h-12 shrink-0 flex items-center justify-center transition-colors duration-200">
-          <LogOut size={22} strokeWidth={2.5} className={isHovered ? 'text-white' : 'text-[#d21a1e]'} />
-        </div>
-        
-        <AnimatePresence>
-          {isHovered && (
-            <motion.span
-              initial={{ opacity: 0, x: -10 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -10, transition: { duration: 0.1 } }}
-              className="font-principal font-black tracking-widest uppercase text-xs whitespace-nowrap pr-6 text-white"
-            >
-              Cerrar Sesión
-            </motion.span>
-          )}
-        </AnimatePresence>
-      </motion.button>
-    </div>
+      {etiqueta && (
+        <span role="tooltip" style={{ top: etiqueta.top, left: etiqueta.left }}
+          className="pointer-events-none fixed z-[60] -translate-y-1/2 whitespace-nowrap rounded-full bg-[#d7f250] px-3.5 py-2.5 font-principal text-xs font-bold uppercase leading-none tracking-[0.12em] text-[#111] before:absolute before:-left-1 before:top-1/2 before:h-2.5 before:w-2.5 before:-translate-y-1/2 before:rotate-45 before:rounded-[2px] before:bg-[#d7f250] before:content-['']">
+          {etiqueta.nombre}
+        </span>
+      )}
+    </aside>
   );
 };

@@ -143,20 +143,22 @@ const CategoriaDetailPage = () => {
       type="button"
       onClick={() => handleAgregarAlCarrito(siguienteParaComprar)}
       disabled={estaEnCarrito || cargandoMoneda || cargandoEstados || precio === null}
-      className={`${botonLima} bg-[#d7f250] text-[#161616] hover:bg-white disabled:cursor-not-allowed disabled:bg-white disabled:opacity-80`}
+      className={`${botonLima} max-sm:gap-3 max-sm:px-5 max-sm:text-[clamp(14px,4.6vw,17px)] bg-[#d7f250] text-[#161616] hover:bg-white disabled:cursor-not-allowed disabled:bg-white disabled:opacity-80`}
     >
       {cargandoMoneda ? 'Calculando precio…'
         : precio === null ? 'No disponible en tu moneda'
         : estaEnCarrito ? <><Check size={20} /> Ya está en tu carrito</>
         : (
           <>
+            {/* Celular: el carrito pegado al borde izquierdo y el texto centrado, con el precio entero en su propia línea. Computadora: todo en una línea. */}
             <ShoppingCart size={20} className="shrink-0" />
-            {/* Celular: el precio va entero en su propia línea. Computadora: todo en una línea. */}
-            <span className="max-sm:text-center">
-              Agregar entrenamiento {siguienteParaComprar.numero}
+            <span className="max-sm:flex-1 max-sm:text-center">
+              <span className="whitespace-nowrap">Agregar entrenamiento {siguienteParaComprar.numero}</span>
               <span className="max-sm:hidden"> · </span>
               <span className="whitespace-nowrap max-sm:block">{formatearPrecio(precio, moneda)}</span>
             </span>
+            {/* Mismo ancho que el carrito, del otro lado: así el texto queda centrado en el botón. */}
+            <span aria-hidden="true" className="w-5 shrink-0 sm:hidden" />
           </>
         )}
     </button>

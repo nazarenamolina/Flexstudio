@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Navigate, Outlet, useLocation, Link } from 'react-router-dom';
-import { Home, Menu, X, Users, LayoutDashboard, Video, LogOut, ChartNoAxesCombined, GalleryHorizontal, Inbox, Tag } from 'lucide-react';
+import { Home, Menu, X, LogOut } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import { Sidebar } from './Sidebar';
 import { motion, AnimatePresence } from 'framer-motion';
 import { PanelSubidas } from '../PanelSubidas';
 import { useCerrarSesionAdmin } from '../../hooks/useCerrarSesionAdmin';
-import { type ItemMenuAdmin } from './Sidebar';
+import { GRUPOS_MENU_ADMIN, estaActivo, type ItemMenuAdmin } from './menuAdmin';
 import { ContenidoSeguro } from '../ContenidoSeguro';
 
 export const AdminLayout = () => {
@@ -14,16 +14,8 @@ export const AdminLayout = () => {
   const location = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  const menuItems = [
-    { name: 'Inicio', path: '/', icon: Home },
-    { name: 'Dashboard', path: '/admin', icon: ChartNoAxesCombined },
-    { name: 'Clientes', path: '/admin/clientes', icon: Users },
-    { name: 'Categorías', path: '/admin/categorias', icon: LayoutDashboard },
-    { name: 'Videos', path: '/admin/videos', icon: Video },
-    { name: 'Carrusel', path: '/admin/carrusel', icon: GalleryHorizontal },
-    { name: 'Cupones', path: '/admin/cupones', icon: Tag },
-    { name: 'Solicitudes', path: '/admin/solicitudes', icon: Inbox },
-  ];
+  // Las mismas secciones que el menú lateral (incluye Sobre mí e Instagram), más "Ver el sitio" al principio.
+  const menuItems: ItemMenuAdmin[] = [{ name: 'Ver el sitio', path: '/', icon: Home }, ...GRUPOS_MENU_ADMIN.flatMap((g) => g.items)];
 
   const handleLogout = useCerrarSesionAdmin();
 
@@ -71,9 +63,7 @@ export const AdminLayout = () => {
 
               <div className="flex-1 flex flex-col py-8 px-6 overflow-y-auto border-t border-neutral-800">
                 {menuItems.map((item) => {
-                  const isActive = (item.path === '/' || item.path === '/admin')
-                    ? location.pathname === item.path
-                    : location.pathname.startsWith(item.path);
+                  const isActive = item.path === '/' ? location.pathname === '/' : estaActivo(item.path, location.pathname);
                   return (
                     <MobileMenuItem
                       key={item.name}
