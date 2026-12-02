@@ -119,7 +119,7 @@ export const EditarCategoriaPage = () => {
   const pestanas: { id: Pestana; texto: string; icono: typeof FileText }[] = [
     { id: 'informacion', texto: 'Información', icono: FileText },
     { id: 'beneficios', texto: `Beneficios (${beneficiosFields.length})`, icono: Sparkles },
-    { id: 'meses', texto: `Meses (${modulos.length})`, icono: CalendarDays },
+    { id: 'meses', texto: `Módulos (${modulos.length})`, icono: CalendarDays },
   ];
 
   return (

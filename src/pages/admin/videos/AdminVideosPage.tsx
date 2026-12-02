@@ -6,7 +6,7 @@ import { useAdminVideos, type EstadoFiltro, type Resumen } from '../../../hooks/
 import { VideoCard } from '../../../components/VideoCard';
 import { ErrorCargaAdmin } from '../../../components/ErrorCargaAdmin';
 import { tituloVisible } from '../../../titulos';
-import { nombreModulo } from '../../../modulos';
+import { nombreModuloAdmin } from '../../../modulos';
 import { optimizarCloudinary } from '../../../imagenes';
 import type { Video as VideoLista } from '../../../api/videos';
 
@@ -239,7 +239,7 @@ export const AdminVideosPage = () => {
                           </div>
                           <h2 className="font-principal text-xl uppercase leading-tight text-white line-clamp-2 group-hover:text-[#d7f250] transition-colors">{tituloVisible(cat.titulo)}</h2>
                           <p className="flex items-center gap-1 text-xs text-white/50">
-                            {cantidadMeses} {cantidadMeses === 1 ? 'mes' : 'meses'} · {textoResumen(resumen)}
+                            {cantidadMeses} {cantidadMeses === 1 ? 'módulo' : 'módulos'} · {textoResumen(resumen)}
                             <ChevronRight size={14} className="ml-auto text-white/40 transition-transform group-hover:translate-x-0.5 group-hover:text-[#d7f250]" aria-hidden="true" />
                           </p>
                         </div>
@@ -262,7 +262,7 @@ export const AdminVideosPage = () => {
                   <p className="rounded-2xl border border-white/5 bg-zinc-900/60 p-8 text-center text-gray-400">Esta categoría todavía no tiene meses. Agregalos desde la edición de la categoría.</p>
                 ) : (
                   <>
-                    <div role="tablist" aria-label="Meses" className="flex gap-1 overflow-x-auto scrollbar-hide border-b border-neutral-800">
+                    <div role="tablist" aria-label="Módulos" className="flex gap-1 overflow-x-auto scrollbar-hide border-b border-neutral-800">
                       {meses.map((mes) => {
                         const resumen = resumenDeMes(mes.id);
                         const activo = mes.id === mesActual?.id;
@@ -272,13 +272,13 @@ export const AdminVideosPage = () => {
                             type="button"
                             role="tab"
                             aria-selected={activo}
-                            title={nombreModulo(mes)}
+                            title={nombreModuloAdmin(mes)}
                             onClick={() => cambiarFiltro('mes', mes.id)}
                             className={`flex items-center gap-2 whitespace-nowrap px-4 py-3 text-sm font-bold border-b-2 -mb-px transition-colors cursor-pointer ${
                               activo ? 'border-[#d7f250] text-[#d7f250]' : 'border-transparent text-gray-400 hover:text-white'
                             }`}
                           >
-                            Mes {mes.numero}
+                            Módulo {mes.numero}
                             <span className={`rounded-full px-1.5 text-[10px] ${activo ? 'bg-[#d7f250]/20' : 'bg-white/10'}`}>{resumen.videos}</span>
                             {resumen.conError > 0 && <AlertTriangle size={13} className="text-red-400" aria-label="Tiene videos con error" />}
                           </button>
@@ -288,7 +288,7 @@ export const AdminVideosPage = () => {
 
                     {mesActual && (
                       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                        <h2 className="font-bold text-white">{nombreModulo(mesActual)}</h2>
+                        <h2 className="font-bold text-white">{nombreModuloAdmin(mesActual)}</h2>
                         <span className="text-xs text-gray-500">{textoResumen(resumenDeMes(mesActual.id))}</span>
                         <AvisosEstado resumen={resumenDeMes(mesActual.id)} />
                       </div>
@@ -297,8 +297,8 @@ export const AdminVideosPage = () => {
                     {videosDelMes.length === 0 ? (
                       <div className="flex flex-col items-center justify-center text-center border-2 border-dashed border-white/10 rounded-[24px] bg-[#131313]/50 p-10">
                         <Video className="w-8 h-8 text-gray-500 mb-3" />
-                        <p className="text-white font-bold mb-1">Este mes todavía no tiene videos</p>
-                        <p className="text-gray-500 text-sm mb-5">Un mes sin videos listos no se vende.</p>
+                        <p className="text-white font-bold mb-1">Este módulo todavía no tiene videos</p>
+                        <p className="text-gray-500 text-sm mb-5">Un módulo sin videos listos no se vende.</p>
                         <button
                           type="button"
                           onClick={() => navigate('/admin/videos/nuevo')}

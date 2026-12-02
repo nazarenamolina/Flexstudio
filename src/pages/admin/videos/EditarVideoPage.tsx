@@ -5,7 +5,7 @@ import { useSubidasStore } from '../../../store/subidasStore';
 import { useEditarVideo } from '../../../hooks/useEditarVideo';
 import { GaleriaModal } from '../../../components/GaleriaModal';
 import { tituloVisible } from '../../../titulos';
-import { nombreModulo } from '../../../modulos';
+import { nombreModuloAdmin } from '../../../modulos';
 import { campoAdmin } from '../../../estilosAdmin';
 
 import { SelectAdmin } from '../../../components/SelectAdmin';
@@ -91,14 +91,14 @@ export const EditarVideoPage = () => {
               {errors.idCategoria && <span className="text-red-500 text-xs mt-1">{errors.idCategoria.message}</span>}
             </div>
             <div>
-              <label htmlFor="video-mes" className={labelClass}>Mes *</label>
-              <input type="hidden" {...register('idModulo', { required: 'Elegí un mes' })} />
+              <label htmlFor="video-mes" className={labelClass}>Módulo *</label>
+              <input type="hidden" {...register('idModulo', { required: 'Elegí un módulo' })} />
               <SelectAdmin
                 id="video-mes"
                 value={watch('idModulo') ?? ''}
                 onChange={(valor) => setValue('idModulo', valor, { shouldValidate: true, shouldDirty: true })}
-                opciones={modulos.map((modulo) => ({ valor: modulo.id, texto: nombreModulo(modulo) }))}
-                placeholder={watch('idCategoria') ? 'Elegí un mes...' : 'Primero, la categoría'}
+                opciones={modulos.map((modulo) => ({ valor: modulo.id, texto: nombreModuloAdmin(modulo) }))}
+                placeholder={watch('idCategoria') ? 'Elegí un módulo...' : 'Primero, la categoría'}
                 disabled={modulos.length === 0}
                 invalido={!!errors.idModulo}
               />

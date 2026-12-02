@@ -6,7 +6,7 @@ import toast from 'react-hot-toast';
 import { actualizarModuloRequest, crearModuloRequest, eliminarModuloRequest, type DatosModulo } from '../api/modulos';
 import { mensajeDeError } from '../api/errores';
 import { formatearPrecio } from '../precios';
-import { nombreModulo, type ModuloPublico } from '../modulos';
+import { nombreModuloAdmin, type ModuloPublico } from '../modulos';
 import { CamposPrecio } from './CamposPrecio';
 import { ConfirmarEliminarModal } from './ConfirmarEliminarModal';
 
@@ -60,22 +60,22 @@ export const ModulosAdmin = ({ idCategoria, modulos }: Props) => {
       ? crearModuloRequest({ ...datos, idCategoria })
       : actualizarModuloRequest((editando as ModuloPublico).id, datos)),
     onSuccess: () => {
-      toast.success(editando === 'nuevo' ? 'Mes creado' : 'Mes actualizado');
+      toast.success(editando === 'nuevo' ? 'Módulo creado' : 'Módulo actualizado');
       setEditando(null);
       refrescar();
     },
-    onError: (error) => toast.error(mensajeDeError(error, 'No se pudo guardar el mes.')),
+    onError: (error) => toast.error(mensajeDeError(error, 'No se pudo guardar el módulo.')),
   });
 
   const eliminar = useMutation({
     mutationFn: (id: string) => eliminarModuloRequest(id),
     onSuccess: () => {
-      toast.success('Mes dado de baja');
+      toast.success('Módulo dado de baja');
       setABorrar(null);
       refrescar();
     },
     onError: (error) => {
-      toast.error(mensajeDeError(error, 'No se pudo dar de baja el mes.'), { duration: 7000 });
+      toast.error(mensajeDeError(error, 'No se pudo dar de baja el módulo.'), { duration: 7000 });
       setABorrar(null);
     },
   });
@@ -92,12 +92,12 @@ export const ModulosAdmin = ({ idCategoria, modulos }: Props) => {
     <section className="bg-[#1a1a1a] p-6 md:p-8 rounded-[24px] border border-neutral-800 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-800 pb-4 mb-6">
         <div>
-          <h3 className="text-xl font-bold text-white flex items-center gap-2"><CalendarDays className="text-[#d7f250]" size={22} /> Meses</h3>
-          <p className="text-gray-400 text-sm mt-1">Cada mes tiene su precio y se guarda al instante. Un mes sin videos listos no se vende.</p>
+          <h3 className="text-xl font-bold text-white flex items-center gap-2"><CalendarDays className="text-[#d7f250]" size={22} /> Módulos</h3>
+          <p className="text-gray-400 text-sm mt-1">Cada módulo tiene su precio y se guarda al instante. Un módulo sin videos listos no se vende.</p>
         </div>
         {editando === null && (
           <button type="button" onClick={() => abrir('nuevo')} className="flex items-center gap-2 bg-[#d7f250] hover:bg-[#c4dd46] text-[#131313] text-xs font-black uppercase tracking-widest px-4 py-3 rounded-full transition-colors cursor-pointer">
-            <Plus size={16} /> Agregar mes
+            <Plus size={16} /> Agregar módulo
           </button>
         )}
       </div>
@@ -106,13 +106,13 @@ export const ModulosAdmin = ({ idCategoria, modulos }: Props) => {
       {editando !== null && (
         <form onSubmit={handleSubmit(enviar)} noValidate className="mb-6 rounded-xl border border-[#d7f250]/40 bg-[#131313] p-5">
           <div className="flex items-center justify-between mb-5">
-            <h4 className="text-white font-bold">{editando === 'nuevo' ? 'Nuevo mes' : `Editar ${nombreModulo(editando)}`}</h4>
+            <h4 className="text-white font-bold">{editando === 'nuevo' ? 'Nuevo módulo' : `Editar ${nombreModuloAdmin(editando)}`}</h4>
             <button type="button" aria-label="Cerrar sin guardar" title="Cerrar sin guardar" onClick={() => setEditando(null)} className="text-gray-400 hover:text-white cursor-pointer"><X size={20} /></button>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
             <div>
-              <label htmlFor="modulo-numero" className={labelClass}>Número de mes *</label>
+              <label htmlFor="modulo-numero" className={labelClass}>Número de módulo *</label>
               <input
                 id="modulo-numero"
                 type="number"
@@ -132,23 +132,23 @@ export const ModulosAdmin = ({ idCategoria, modulos }: Props) => {
 
           <div className="mb-6">
             <label htmlFor="modulo-descripcion" className={labelClass}>Descripción (opcional)</label>
-            <textarea id="modulo-descripcion" rows={3} maxLength={5000} placeholder="Qué se trabaja este mes..." {...register('descripcion')} className={`${inputClass} resize-none scrollbar-hide`} />
+            <textarea id="modulo-descripcion" rows={3} maxLength={5000} placeholder="Qué se trabaja en este módulo..." {...register('descripcion')} className={`${inputClass} resize-none scrollbar-hide`} />
           </div>
 
           <button type="submit" disabled={guardar.isPending} className="flex items-center gap-2 bg-[#d7f250] hover:bg-[#c4dd46] text-[#131313] text-xs font-black uppercase tracking-widest px-5 py-3 rounded-full transition-colors disabled:opacity-60 cursor-pointer">
-            {guardar.isPending && <Loader2 size={16} className="animate-spin" />} Guardar mes
+            {guardar.isPending && <Loader2 size={16} className="animate-spin" />} Guardar módulo
           </button>
         </form>
       )}
 
       {modulos.length === 0 ? (
-        <p className="text-gray-400 text-sm">Esta categoría todavía no tiene meses.</p>
+        <p className="text-gray-400 text-sm">Esta categoría todavía no tiene módulos.</p>
       ) : (
         <ul className="grid grid-cols-1 xl:grid-cols-2 gap-3">
           {modulos.map((modulo) => (
             <li key={modulo.id} className={`flex items-center justify-between gap-3 bg-[#131313] border rounded-xl px-4 py-3 transition-all ${editando !== 'nuevo' && editando?.id === modulo.id ? 'border-[#d7f250]/50 shadow-[0_0_20px_rgba(215,242,80,0.08)]' : 'border-white/5 hover:border-white/15'}`}>
               <div className="min-w-0">
-                <p className="text-white font-bold truncate" title={nombreModulo(modulo)}>{nombreModulo(modulo)}</p>
+                <p className="text-white font-bold truncate" title={nombreModuloAdmin(modulo)}>{nombreModuloAdmin(modulo)}</p>
                 <p className="text-gray-400 text-xs mt-0.5 truncate">
                   {Number(modulo.precioArs) > 0 ? formatearPrecio(Number(modulo.precioArs), 'ARS') : 'Sin precio en pesos'}
                   {' · '}
@@ -158,10 +158,10 @@ export const ModulosAdmin = ({ idCategoria, modulos }: Props) => {
                 </p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                <button type="button" aria-label={`Editar ${nombreModulo(modulo)}`} title={`Editar ${nombreModulo(modulo)}`} onClick={() => abrir(modulo)} className="p-2.5 rounded-xl bg-white/5 border border-white/10 text-white/70 hover:text-black hover:bg-[#d7f250] hover:border-[#d7f250] transition-all cursor-pointer">
+                <button type="button" aria-label={`Editar ${nombreModuloAdmin(modulo)}`} title={`Editar ${nombreModuloAdmin(modulo)}`} onClick={() => abrir(modulo)} className="p-2.5 rounded-xl bg-white/5 border border-white/10 text-white/70 hover:text-black hover:bg-[#d7f250] hover:border-[#d7f250] transition-all cursor-pointer">
                   <Edit2 size={14} />
                 </button>
-                <button type="button" aria-label={`Dar de baja ${nombreModulo(modulo)}`} title={`Dar de baja ${nombreModulo(modulo)}`} onClick={() => setABorrar(modulo)} className="p-2.5 rounded-xl bg-white/5 border border-white/10 text-white/70 hover:text-white hover:bg-red-500/90 hover:border-red-500 transition-all cursor-pointer">
+                <button type="button" aria-label={`Dar de baja ${nombreModuloAdmin(modulo)}`} title={`Dar de baja ${nombreModuloAdmin(modulo)}`} onClick={() => setABorrar(modulo)} className="p-2.5 rounded-xl bg-white/5 border border-white/10 text-white/70 hover:text-white hover:bg-red-500/90 hover:border-red-500 transition-all cursor-pointer">
                   <Trash2 size={14} />
                 </button>
               </div>
@@ -174,13 +174,13 @@ export const ModulosAdmin = ({ idCategoria, modulos }: Props) => {
         isOpen={!!aBorrar}
         onClose={() => !eliminar.isPending && setABorrar(null)}
         onConfirm={() => aBorrar && eliminar.mutate(aBorrar.id)}
-        tituloItem={aBorrar ? nombreModulo(aBorrar) : ''}
+        tituloItem={aBorrar ? nombreModuloAdmin(aBorrar) : ''}
         estaEliminando={eliminar.isPending}
-        titulo="Dar de baja el mes"
+        titulo="Dar de baja el módulo"
         textoConfirmar="Sí, dar de baja"
         mensaje={
           <>
-            <strong className="text-white">"{aBorrar && nombreModulo(aBorrar)}"</strong> deja de venderse. Quienes lo compraron lo siguen viendo hasta que venza. Tiene que estar sin videos: movelos a otro mes o borralos antes.
+            <strong className="text-white">"{aBorrar && nombreModuloAdmin(aBorrar)}"</strong> deja de venderse. Quienes lo compraron lo siguen viendo hasta que venza. Tiene que estar sin videos: movelos a otro mes o borralos antes.
           </>
         }
       />

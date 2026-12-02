@@ -25,9 +25,9 @@ export const CategoriaCard = ({ categoria, viewMode, onEdit, onDelete }: Props) 
     const precioMes1 = Number(meses[0]?.precioArs) > 0 ? formatearPrecio(Number(meses[0].precioArs), 'ARS') : null;
     // Lo que hay que saber de un vistazo: cuánto contenido tiene y desde cuánto se vende.
     const resumen = [
-        `${meses.length} ${meses.length === 1 ? 'mes' : 'meses'}`,
+        `${meses.length} ${meses.length === 1 ? 'módulo' : 'módulos'}`,
         `${cantidadVideos} ${cantidadVideos === 1 ? 'video' : 'videos'}`,
-        precioMes1 ? `Mes 1: ${precioMes1}` : null,
+        precioMes1 ? `Módulo 1: ${precioMes1}` : null,
     ].filter(Boolean).join(' · ');
 
     return (

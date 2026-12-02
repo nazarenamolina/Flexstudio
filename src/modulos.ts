@@ -38,6 +38,10 @@ export interface ModuloConEstado extends ModuloPublico {
 export const nombreModulo = (modulo: { numero: number; titulo?: string | null }) =>
   modulo.titulo?.trim() ? `Mes ${modulo.numero}: ${modulo.titulo.trim()}` : `Mes ${modulo.numero}`;
 
+/** Nombre de un módulo en el panel admin: "Módulo 3" o "Módulo 3: Título" (en el sitio se sigue diciendo "Mes"). */
+export const nombreModuloAdmin = (modulo: { numero: number; titulo?: string | null }) =>
+  modulo.titulo?.trim() ? `Módulo ${modulo.numero}: ${modulo.titulo.trim()}` : `Módulo ${modulo.numero}`;
+
 export const formatearFecha = (fecha: string) =>
   new Date(fecha).toLocaleDateString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' });
 

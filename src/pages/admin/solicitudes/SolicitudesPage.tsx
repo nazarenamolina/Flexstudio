@@ -337,7 +337,7 @@ const TarjetaSolicitud = ({ solicitud }: { solicitud: Solicitud }) => {
             Se devuelven <strong className="text-white">{montoTexto(compraADevolver)}</strong> por{' '}
             {compraADevolver.plataforma === 'PAYPAL' ? 'PayPal' : 'Mercado Pago'} de{' '}
             <strong className="text-white">"{tituloVisible(compraADevolver.titulo)}{compraADevolver.modulo ? `, ${compraADevolver.modulo}` : ''}"</strong>.
-            {' '}{solicitud.nombre} pierde el acceso a ese mes en el momento, la solicitud queda resuelta y le avisamos por correo.
+            {' '}{solicitud.nombre} pierde el acceso a ese módulo en el momento, la solicitud queda resuelta y le avisamos por correo.
             {!compraADevolver.cumpleRegla && <span className="mt-2 block text-amber-300">Esta compra no cumple la regla de devolución.</span>}
             <span className="mt-2 block">El reembolso no se puede deshacer.</span>
           </>

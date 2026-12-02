@@ -7,7 +7,7 @@ import { obtenerTodosLosVideosRequest, eliminarVideoRequest, type Video } from '
 import { mensajeDeError } from '../api/errores';
 import { useCategoriasPublicas } from './useCategoriasPublicas';
 import { API_URL } from '../config';
-import { nombreModulo } from '../modulos';
+import { nombreModuloAdmin } from '../modulos';
 import { tituloVisible } from '../titulos';
 
 const SOCKET_URL = API_URL;
@@ -167,7 +167,7 @@ export const useAdminVideos = () => {
           clave,
           idCategoria: video.idCategoria,
           categoria: video.categoria ? tituloVisible(video.categoria.titulo) : 'Sin categoría',
-          mes: video.modulo ? nombreModulo(video.modulo) : 'Sin mes',
+          mes: video.modulo ? nombreModuloAdmin(video.modulo) : 'Sin módulo',
           videos: [],
           duracion: 0,
           procesando: 0,

@@ -3,7 +3,7 @@ import { ArrowLeft, Image as ImageIcon, Loader2, Library, Trash2, Film, UploadCl
 import { useNuevoVideo } from '../../../hooks/useNuevoVideoPage';
 import { GaleriaModal } from '../../../components/GaleriaModal';
 import { tituloVisible } from '../../../titulos';
-import { nombreModulo } from '../../../modulos';
+import { nombreModuloAdmin } from '../../../modulos';
 import { campoAdmin } from '../../../estilosAdmin';
 
 import { SelectAdmin } from '../../../components/SelectAdmin';
@@ -37,7 +37,7 @@ export const NuevoVideoPage = () => {
         </button>
         <div className="min-w-0">
           <h1 className="text-3xl font-extrabold text-white tracking-tight">Nuevo Video</h1>
-          <p className="text-gray-400 text-sm truncate">{watch('titulo')?.trim() || 'Subí una clase nueva a un mes.'}</p>
+          <p className="text-gray-400 text-sm truncate">{watch('titulo')?.trim() || 'Subí una clase nueva a un módulo.'}</p>
         </div>
       </div>
 
@@ -81,14 +81,14 @@ export const NuevoVideoPage = () => {
             </div>
 
             <div>
-              <label htmlFor="video-mes" className={labelClass}>Mes *</label>
-              <input type="hidden" {...register('idModulo', { required: 'Elegí un mes' })} />
+              <label htmlFor="video-mes" className={labelClass}>Módulo *</label>
+              <input type="hidden" {...register('idModulo', { required: 'Elegí un módulo' })} />
               <SelectAdmin
                 id="video-mes"
                 value={watch('idModulo') ?? ''}
                 onChange={(valor) => setValue('idModulo', valor, { shouldValidate: true, shouldDirty: true })}
-                opciones={modulos.map((modulo) => ({ valor: modulo.id, texto: nombreModulo(modulo) }))}
-                placeholder={watch('idCategoria') ? 'Elegí un mes...' : 'Primero, la categoría'}
+                opciones={modulos.map((modulo) => ({ valor: modulo.id, texto: nombreModuloAdmin(modulo) }))}
+                placeholder={watch('idCategoria') ? 'Elegí un módulo...' : 'Primero, la categoría'}
                 disabled={modulos.length === 0}
                 invalido={!!errors.idModulo}
               />

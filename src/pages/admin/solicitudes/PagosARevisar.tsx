@@ -7,15 +7,15 @@ import { mensajeDeError } from '../../../api/errores';
 const MOTIVOS: Record<MotivoRevision, { titulo: string; accion: string }> = {
   COBRO_DUPLICADO: {
     titulo: 'Cobro duplicado',
-    accion: 'Se cobró más de una vez el mismo mes. Devolvé este pago desde la pasarela: el acceso se conserva con el otro pago.',
+    accion: 'Se cobró más de una vez el mismo módulo. Devolvé este pago desde la pasarela: el acceso se conserva con el otro pago.',
   },
   MONTO_DISTINTO: {
     titulo: 'Monto distinto',
     accion: 'El pago no coincide con la compra y no dio acceso. Revisalo en la pasarela y devolvelo si corresponde.',
   },
   MES_NO_DISPONIBLE: {
-    titulo: 'Mes dado de baja',
-    accion: 'Pagaron un mes que ya no se vende, así que puede no tener videos. Devolvé el pago si corresponde.',
+    titulo: 'Módulo dado de baja',
+    accion: 'Pagaron un módulo que ya no se vende, así que puede no tener videos. Devolvé el pago si corresponde.',
   },
   COMPROBANTE_SIN_ENVIAR: {
     titulo: 'Comprobante sin enviar',

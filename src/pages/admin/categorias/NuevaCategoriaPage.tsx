@@ -56,7 +56,7 @@ export const NuevaCategoriaPage = () => {
     <div className={`flex gap-3 ${
       forma === 'pie' ? 'flex-col sm:flex-row sm:items-center justify-between' : 'flex-col'
     }`}>
-      <p className="text-xs text-gray-400">La categoría se crea con su Mes 1. Los demás meses se agregan después, al editarla.</p>
+      <p className="text-xs text-gray-400">La categoría se crea con su Módulo 1. Los demás módulos se agregan después, al editarla.</p>
       <div className={`flex items-center gap-2 ${forma === 'columna' ? '[&>button]:flex-1 [&>button]:justify-center' : ''}`}>
         <button
           type="button"
@@ -87,7 +87,7 @@ export const NuevaCategoriaPage = () => {
   const pestanas: { id: Pestana; texto: string; icono: typeof FileText; error: boolean }[] = [
     { id: 'informacion', texto: 'Información', icono: FileText, error: errorEnInformacion },
     { id: 'beneficios', texto: `Beneficios (${beneficiosFields.length})`, icono: Sparkles, error: false },
-    { id: 'mes', texto: 'Mes 1 y precio', icono: CalendarDays, error: errorEnMes },
+    { id: 'mes', texto: 'Módulo 1 y precio', icono: CalendarDays, error: errorEnMes },
   ];
 
   return (
@@ -110,7 +110,7 @@ export const NuevaCategoriaPage = () => {
         </button>
         <div className="min-w-0">
           <h1 className="text-3xl font-extrabold text-white tracking-tight">Nueva Categoría</h1>
-          <p className="text-gray-400 text-sm truncate">{tituloVisible(titulo) || 'Completá los datos y creala con su Mes 1.'}</p>
+          <p className="text-gray-400 text-sm truncate">{tituloVisible(titulo) || 'Completá los datos y creala con su Módulo 1.'}</p>
         </div>
       </div>
 
@@ -245,12 +245,12 @@ export const NuevaCategoriaPage = () => {
         {/* MES 1 Y PRECIO */}
         <div role="tabpanel" className={pestana === 'mes' ? `${tarjetaClass} flex flex-col gap-5` : 'hidden'}>
           <div>
-            <h3 className="text-lg font-bold text-white">Mes 1</h3>
-            <p className="text-sm text-gray-400 mt-1">La categoría se crea con su primer mes y este es su precio. Los demás meses, con sus precios, se agregan después desde la edición.</p>
+            <h3 className="text-lg font-bold text-white">Módulo 1</h3>
+            <p className="text-sm text-gray-400 mt-1">La categoría se crea con su primer módulo y este es su precio. Los demás módulos, con sus precios, se agregan después desde la edición.</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             <div>
-              <label htmlFor="primer-mes-titulo" className={labelClass}>Título del Mes 1 (opcional)</label>
+              <label htmlFor="primer-mes-titulo" className={labelClass}>Título del Módulo 1 (opcional)</label>
               <input id="primer-mes-titulo" type="text" maxLength={150} {...register('tituloPrimerModulo')} placeholder="Ej: Fundamentos" className={inputClass} />
             </div>
             <CamposPrecio register={register} control={control} errors={errors} labelClass={labelClass} inputClass={inputClass} />
