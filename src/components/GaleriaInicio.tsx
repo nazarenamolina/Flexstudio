@@ -45,12 +45,13 @@ export const GaleriaInicio = () => {
         target="_blank"
         rel="noopener noreferrer"
         style={{ gridArea: 'ig' }}
-        className="flex flex-col justify-between rounded-[22px] bg-[#d7f250] p-6 text-[#161616] transition-colors duration-300 hover:bg-[#161616] hover:text-[#d7f250] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#161616]/30"
+        className="@container flex min-w-0 flex-col justify-between rounded-[22px] bg-[#d7f250] p-4 sm:p-6 text-[#161616] transition-colors duration-300 hover:bg-[#161616] hover:text-[#d7f250] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#161616]/30"
       >
-        <Instagram size={32} />
+        <Instagram size={28} className="sm:size-8" />
+        {/* El tamaño sigue al ancho de la tarjeta, así "Instagram" entra en la tarjeta chica del celular. */}
         <span>
-          <span className="block font-cursiva text-3xl">seguime en</span>
-          <span className="block font-principal text-4xl md:text-[46px] font-bold uppercase leading-[0.9]">Instagram ↗</span>
+          <span className="block font-cursiva text-[min(15cqi,30px)]">seguime en</span>
+          <span className="block font-principal text-[min(20cqi,46px)] font-bold uppercase leading-[0.9]">Instagram ↗</span>
         </span>
       </a>
     </div>

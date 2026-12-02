@@ -124,7 +124,7 @@ const HomePage = () => {
       {/* Progresos: fotos de antes y después que carga el admin */}
       <CarruselProgresos />
 
-      <section id="consulta" className="scroll-mt-28 pt-20 md:pt-28">
+      <section id="consulta" className="scroll-mt-28 overflow-x-clip pt-20 md:pt-28">
         {/* Celular: título, formulario y redes, en ese orden. Computadora: título y redes a la izquierda, formulario a la derecha. */}
         <div className={`${contenedor} grid grid-cols-1 items-start gap-y-10 lg:grid-cols-[5fr_7fr] lg:gap-x-16 lg:gap-y-0`}>
           <ScrollReveal direction="right" className="lg:col-start-1 lg:row-start-1">

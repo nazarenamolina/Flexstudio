@@ -30,7 +30,7 @@ export const FooterComponent = () => {
           <h3 className="mb-6 w-full border-b-2 border-[#d7f250] pb-2 text-[1.1rem] font-semibold text-white">
             Redes Sociales
           </h3>
-          <div className="flex flex-col gap-[15px] w-full items-center md:items-start">
+          <div className="mx-auto flex w-fit max-w-full flex-col items-start gap-[15px] md:mx-0">
             <a
               href="https://www.instagram.com/flex_studioc/"
               target="_blank"
@@ -80,7 +80,8 @@ export const FooterComponent = () => {
           <h3 className="mb-6 w-full border-b-2 border-[#d7f250] pb-2 text-[1.1rem] font-semibold text-white">
             Contacto
           </h3>
-          <div className="flex flex-col gap-5 w-full items-center md:items-start">
+          {/* En celular el bloque se centra entero y adentro queda alineado a la izquierda, así los íconos van uno debajo del otro. */}
+          <div className="mx-auto flex w-fit max-w-full flex-col items-start gap-5 md:mx-0">
             <div className="flex items-start gap-[12px] max-w-full">
               <Mail className="mt-[3px] shrink-0 text-[#d7f250]" size={20} />
               {/* Removido break-all. El grid ahora le da el espacio necesario. */}
