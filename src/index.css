@@ -76,3 +76,13 @@ body {
     -ms-overflow-style: none;   
     scrollbar-width: none;  
 }
+/* Mosaico "En clase" (mosaicoInstagram.ts): cada foto va a su lugar por grid-area. */
+.mosaico-con-alta { grid-template-areas: "g g" "g g" "c1 a" "c2 a" "c3 c4" "ig ig"; }
+.mosaico-sin-alta { grid-template-areas: "g g" "g g" "c1 c2" "c3 c4" "c5 ig"; }
+@media (min-width: 48rem) {
+  .mosaico-con-alta { grid-template-areas: "g g c1 a" "g g c2 a" "c3 c4 ig ig"; }
+  .mosaico-sin-alta { grid-template-areas: "g g c1 c2" "g g c3 c4" "c5 ig ig ig"; }
+}
+/* Vista previa del panel: siempre como en computadora. */
+.mosaico-escritorio.mosaico-con-alta { grid-template-areas: "g g c1 a" "g g c2 a" "c3 c4 ig ig"; }
+.mosaico-escritorio.mosaico-sin-alta { grid-template-areas: "g g c1 c2" "g g c3 c4" "c5 ig ig ig"; }

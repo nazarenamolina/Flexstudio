@@ -14,6 +14,7 @@ import { ConfirmarEliminarModal } from '../../../components/ConfirmarEliminarMod
 import { recortarCloudinary } from '../../../imagenes';
 import { prepararImagen } from '../../../prepararImagen';
 import { campoAdmin } from '../../../estilosAdmin';
+import { TextosSobreMiAdmin } from './TextosSobreMiAdmin';
 
 const claseBotonBorde = 'flex items-center justify-center gap-2 rounded-full border border-white/20 px-4 py-3 text-xs font-bold uppercase tracking-widest text-white transition-colors hover:bg-white/10 disabled:opacity-40 disabled:pointer-events-none cursor-pointer';
 const claseBotonLima = 'relative flex items-center justify-center gap-2 rounded-full bg-[#d7f250] px-4 py-3 text-xs font-black uppercase tracking-widest text-[#131313] transition-colors hover:bg-[#c4dd46] focus-within:ring-4 focus-within:ring-[#d7f250]/30';
@@ -26,6 +27,7 @@ export const SobreMiAdminPage = () => {
   const queryClient = useQueryClient();
   const { data, isLoading } = useQuery({ queryKey: ['sobre-mi'], queryFn: obtenerSobreMiRequest });
   const momentos = data?.momentos ?? [];
+  const [pestana, setPestana] = useState<'fotos' | 'textos'>('fotos');
   const [galeriaPara, setGaleriaPara] = useState<Destino | null>(null);
   const [seccionNueva, setSeccionNueva] = useState('clases');
   const [subiendo, setSubiendo] = useState(0);
@@ -198,11 +200,32 @@ export const SobreMiAdminPage = () => {
             <UserRound className="text-[#d7f250] w-8 h-8 md:w-10 md:h-10 shrink-0" />
             <span className="mt-1 leading-none">Sobre mí</span>
           </h1>
-          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-gray-400">Las fotos del carrusel de tu biografía y la galería "Momentos" de la página Sobre mí.</p>
+          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-gray-400">Las fotos y los textos de la página Sobre mí. Los textos se ven en la vista previa antes de guardarlos.</p>
         </div>
         <Link to="/sobre-mi" target="_blank" className={claseBotonBorde}><ExternalLink size={16} /> Ver la página</Link>
       </div>
 
+      {/* Pestañas: las dos quedan montadas, así no se pierden los textos sin guardar al pasar a Fotos */}
+      <div role="tablist" aria-label="Qué editar" className="mb-6 flex gap-1 border-b border-white/10">
+        {(['fotos', 'textos'] as const).map((p) => (
+          <button key={p} type="button" role="tab" id={`pestana-${p}`} aria-selected={pestana === p} aria-controls={`panel-${p}`} onClick={() => setPestana(p)}
+            className={`-mb-px border-b-2 px-4 py-2.5 text-sm font-bold transition-colors cursor-pointer ${pestana === p ? 'border-[#d7f250] text-white' : 'border-transparent text-gray-400 hover:text-white'}`}>
+            {p === 'fotos' ? 'Fotos' : 'Textos'}
+          </button>
+        ))}
+      </div>
+
+      <div role="tabpanel" id="panel-textos" aria-labelledby="pestana-textos" hidden={pestana !== 'textos'}>
+        {data && (
+          <TextosSobreMiAdmin
+            textos={data.textos}
+            foto={fotosBio[0]?.imagenUrl ?? FOTO_BIOGRAFIA_POR_DEFECTO}
+            momentos={momentos.map((m) => m.imagenUrl)}
+          />
+        )}
+      </div>
+
+      <div role="tabpanel" id="panel-fotos" aria-labelledby="pestana-fotos" hidden={pestana !== 'fotos'}>
       {/* Carrusel de la biografía */}
       <section aria-labelledby="titulo-bio" className="mb-8 rounded-2xl border border-white/5 bg-zinc-900/60 p-5">
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4 mb-4">
@@ -327,6 +350,7 @@ export const SobreMiAdminPage = () => {
           Las fotos se ven cuadradas en la grilla, centradas en la persona; al tocarlas en la página se ven enteras.
         </p>
       </section>
+      </div>
     </div>
   );
 };

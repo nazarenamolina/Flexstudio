@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Home, Users, LayoutDashboard, Video, LogOut, ChartNoAxesCombined, GalleryHorizontal, Inbox, Tag, UserRound, type LucideIcon } from 'lucide-react';
+import { Home, Users, LayoutDashboard, Video, LogOut, ChartNoAxesCombined, GalleryHorizontal, Inbox, Tag, UserRound, Camera, type LucideIcon } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuthStore } from '../../store/authStore';
 import { type Usuario } from '../../api/auth';
@@ -27,6 +27,7 @@ export const Sidebar = () => {
     { name: 'Videos', path: '/admin/videos', icon: Video },
     { name: 'Carrusel', path: '/admin/carrusel', icon: GalleryHorizontal },
     { name: 'Sobre mí', path: '/admin/sobre-mi', icon: UserRound },
+    { name: 'Instagram', path: '/admin/instagram', icon: Camera },
     { name: 'Cupones', path: '/admin/cupones', icon: Tag },
     { name: 'Solicitudes', path: '/admin/solicitudes', icon: Inbox },
   ];

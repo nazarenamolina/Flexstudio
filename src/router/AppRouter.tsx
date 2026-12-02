@@ -43,6 +43,7 @@ const AdminVideosPage = cargar(() => import('../pages/admin/videos/AdminVideosPa
 const NuevoVideoPage = cargar(() => import('../pages/admin/videos/NuevoVideoPage'), 'NuevoVideoPage');
 const EditarVideoPage = cargar(() => import('../pages/admin/videos/EditarVideoPage'), 'EditarVideoPage');
 const SobreMiAdminPage = cargar(() => import('../pages/admin/sobre-mi/SobreMiAdminPage'), 'SobreMiAdminPage');
+const InstagramAdminPage = cargar(() => import('../pages/admin/instagram/InstagramAdminPage'), 'InstagramAdminPage');
 const HeroAdminPage = cargar(() => import('../pages/admin/hero/HeroAdminPage'), 'HeroAdminPage');
 const CuponesPage = cargar(() => import('../pages/admin/cupones/CuponesPage'), 'CuponesPage');
 const SolicitudesPage = cargar(() => import('../pages/admin/solicitudes/SolicitudesPage'), 'SolicitudesPage');
@@ -135,6 +136,7 @@ export const AppRouter = () => {
               <Route path="videos/editar/:id" element={<EditarVideoPage />} />
               <Route path="carrusel" element={<HeroAdminPage />} />
               <Route path="sobre-mi" element={<SobreMiAdminPage />} />
+              <Route path="instagram" element={<InstagramAdminPage />} />
               <Route path="cupones" element={<CuponesPage />} />
               <Route path="solicitudes" element={<SolicitudesPage />} />
             </Route>
