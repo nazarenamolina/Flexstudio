@@ -76,7 +76,7 @@ export const TarjetaClase = ({ servicio, flippedCard, setFlippedCard }: Props) =
               <dl className="mb-5 grid grid-cols-3 border-t border-white/15 pt-4">
                 {datos.map(({ valor, nombre }) => (
                   // El valor se ve arriba del nombre; en el código va primero el nombre (dt antes que dd).
-                  <div key={nombre} className="flex flex-col-reverse">
+                  <div key={nombre} className="flex flex-col-reverse justify-end">
                     <dt className="mt-1.5 text-[9px] sm:text-[10px] uppercase tracking-[0.14em] text-gray-400">{nombre}</dt>
                     <dd className="font-principal text-xl sm:text-[26px] font-bold leading-none">{valor}</dd>
                   </div>

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import toast from "react-hot-toast";
@@ -39,6 +40,8 @@ const descripcionParaGoogle = (clase: { titulo: string; descripcionCard?: string
 const CategoriaDetailPage = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  // La portada no cargó (por ejemplo, se borró de Cloudinary): se muestra la foto de respaldo.
+  const [fotoRota, setFotoRota] = useState(false);
 
   // Misma caché que el resto del sitio para el detalle de una clase.
   const { data: categoria, isPending: cargando, error } = useQuery({
@@ -158,7 +161,8 @@ const CategoriaDetailPage = () => {
       {/* HERO: qué es y el botón para empezar */}
       <section className="relative overflow-hidden bg-[#111] text-white">
         <img
-          src={optimizarCloudinary(categoria.imagenHero || IMAGEN_RESPALDO_CLASE, 1600)}
+          src={fotoRota || !categoria.imagenHero ? IMAGEN_RESPALDO_CLASE : optimizarCloudinary(categoria.imagenHero, 1600)}
+          onError={() => setFotoRota(true)}
           alt=""
           className="absolute inset-x-0 top-0 h-[360px] w-full object-cover object-[55%_15%] md:inset-0 md:h-full md:object-[70%_30%]"
         />

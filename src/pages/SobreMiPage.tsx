@@ -30,7 +30,7 @@ export const SobreMiPage = () => {
   const titular = partirResaltado(t.titular, t.resaltado);
 
   return (
-    <main className="pb-6 pt-[92px] text-[#161616] lg:pt-[100px]">
+    <main className="pb-20 pt-[92px] text-[#161616] md:pb-28 lg:pt-[100px]">
       {/* Celular: título, foto y texto, en ese orden. Computadora: la foto a la izquierda y el título arriba del texto. */}
       <section aria-labelledby="titulo-sobre-mi" className={`${contenedor} grid items-start gap-y-7 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-x-18 lg:gap-y-0`}>
         <h1 id="titulo-sobre-mi" className="font-principal font-bold uppercase leading-none tracking-tight text-[clamp(3.6rem,8vw,8rem)] lg:col-start-2 lg:row-start-1">
@@ -99,21 +99,6 @@ export const SobreMiPage = () => {
           <GaleriaMomentos fotos={momentos} />
         </section>
       )}
-
-      <section aria-label="Frase de Cande" className="relative mt-24 overflow-hidden bg-[#161616] py-20 text-white md:mt-32 md:py-21">
-        <div className={`${contenedor} relative z-10 flex flex-col items-start gap-10 md:flex-row md:items-end md:justify-between`}>
-          <h2 className="whitespace-pre-line font-principal text-[clamp(2.8rem,6vw,6rem)] font-bold uppercase leading-none tracking-tight">
-            {t.cierre}{' '}
-            <span className="inline-block -rotate-3 font-cursiva normal-case tracking-normal text-[#d7f250] text-[1.1em]">{t.cierreCursiva}</span>
-          </h2>
-          <Link to="/#clases" className={`${claseBoton} shrink-0 bg-[#d7f250] text-[#161616] hover:bg-white`}>
-            {t.cierreBoton} <ArrowRight size={20} />
-          </Link>
-        </div>
-        <span aria-hidden="true" className="pointer-events-none absolute left-5 bottom-3 md:left-auto md:right-10 md:bottom-0 whitespace-nowrap font-cursiva leading-none text-transparent [-webkit-text-stroke:2px_#262626] text-[clamp(4.5rem,17vw,14rem)]">
-          flexstudio
-        </span>
-      </section>
     </main>
   );
 };

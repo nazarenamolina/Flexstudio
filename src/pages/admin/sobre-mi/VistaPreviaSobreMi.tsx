@@ -3,7 +3,7 @@ import { partirResaltado, type TextosSobreMi } from '../../../api/sobreMi';
 import { ICONO_SOBRE_MI } from '../../../components/iconosSobreMi';
 import { recortarCloudinary } from '../../../imagenes';
 
-export type GrupoTextos = 'arriba' | 'bio' | 'momentos' | 'cierre' | 'google';
+export type GrupoTextos = 'arriba' | 'bio' | 'momentos' | 'google';
 
 interface Props {
   textos: TextosSobreMi;
@@ -80,16 +80,8 @@ export const VistaPreviaSobreMi = ({ textos: t, foto, momentos, activo }: Props)
         </div>
       </div>
 
-      <div className={`-mx-5 mt-10 bg-[#161616] px-5 py-8 text-white ${marca('cierre')}`}>
-        <h3 className="whitespace-pre-line font-principal text-[36px] font-bold uppercase leading-none">
-          {t.cierre}{' '}
-          <span className="inline-block -rotate-3 font-cursiva text-[1.1em] normal-case text-[#d7f250]">{t.cierreCursiva}</span>
-        </h3>
-        <span className="mt-5 inline-flex items-center gap-1.5 rounded-[14px] bg-[#d7f250] px-4 py-2.5 font-principal text-sm font-bold uppercase text-[#161616]">{t.cierreBoton} <ArrowRight size={14} /></span>
-      </div>
-
       {/* Cómo aparece en Google */}
-      <div className={`-mx-5 bg-white px-5 py-5 font-sans ${marca('google')}`}>
+      <div className={`-mx-5 mt-10 bg-white px-5 py-5 font-sans ${marca('google')}`}>
         <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.12em] text-gray-400">Así aparece en Google</p>
         <p className="text-[11px] text-[#4d5156]">flexstudio.com.ar › sobre-mi</p>
         <p className="text-[17px] leading-snug text-[#1a0dab]">{t.titulo} | Flex Studio</p>

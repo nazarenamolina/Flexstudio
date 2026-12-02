@@ -125,14 +125,17 @@ const HomePage = () => {
       <CarruselProgresos />
 
       <section id="consulta" className="scroll-mt-28 pt-20 md:pt-28">
-        <div className={`${contenedor} grid grid-cols-1 lg:grid-cols-[5fr_7fr] gap-12 lg:gap-16 items-start`}>
-          <ScrollReveal direction="right">
+        {/* Celular: título, formulario y redes, en ese orden. Computadora: título y redes a la izquierda, formulario a la derecha. */}
+        <div className={`${contenedor} grid grid-cols-1 items-start gap-y-10 lg:grid-cols-[5fr_7fr] lg:gap-x-16 lg:gap-y-0`}>
+          <ScrollReveal direction="right" className="lg:col-start-1 lg:row-start-1">
             <h2 className="font-principal font-bold uppercase leading-none tracking-tight text-[clamp(3.2rem,6vw,6.4rem)]">
               ¿Tenés una<br />consulta?
             </h2>
             <p className="mt-3 font-cursiva text-3xl text-[#5d5a52]">te respondo lo antes posible</p>
+          </ScrollReveal>
 
-            <div className="mt-10 lg:mt-12">
+          <ScrollReveal direction="right" className="max-lg:order-1 lg:col-start-1 lg:row-start-2 lg:mt-12">
+            <div>
               <p className="mb-1 text-xs font-bold uppercase tracking-[0.12em] text-[#5d5a52]">O escribime a mis redes</p>
               {REDES.map(({ nombre, usuario, enlace, Icono }) => (
                 <a
@@ -149,7 +152,7 @@ const HomePage = () => {
             </div>
           </ScrollReveal>
 
-          <ScrollReveal direction="left" delay={0.1}>
+          <ScrollReveal direction="left" delay={0.1} className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
             <form onSubmit={handleSubmit(onSubmitContacto)} noValidate className="grid gap-6">
               <div>
                 <label htmlFor="contacto-nombre" className={claseRotulo}>Nombre</label>

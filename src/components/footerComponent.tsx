@@ -70,7 +70,7 @@ export const FooterComponent = () => {
             <li><Link to={RUTA_BAJA} className="block text-[0.95rem] text-[#cdcdcd] transition-all duration-300 hover:pl-1.5 hover:text-[#d7f250]">Botón de baja de servicio</Link></li>
             <li><Link to={RUTA_ATENCION} className="block text-[0.95rem] text-[#cdcdcd] transition-all duration-300 hover:pl-1.5 hover:text-[#d7f250]">Atención al consumidor</Link></li>
             {analyticsDisponible() && (
-              <li><button type="button" onClick={reabrirAvisoCookies} className="block text-left text-[0.95rem] text-[#cdcdcd] transition-all duration-300 hover:pl-1.5 hover:text-[#d7f250]">Preferencias de cookies</button></li>
+              <li><button type="button" onClick={reabrirAvisoCookies} className="block w-full cursor-pointer [text-align:inherit] text-[0.95rem] text-[#cdcdcd] transition-all duration-300 hover:pl-1.5 hover:text-[#d7f250]">Preferencias de cookies</button></li>
             )}
           </ul>
         </article>

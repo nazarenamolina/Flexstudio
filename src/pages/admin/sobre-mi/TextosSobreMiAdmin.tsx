@@ -219,14 +219,6 @@ export const TextosSobreMiAdmin = ({ textos, foto, momentos }: Props) => {
           {campo('momentosTexto', 'Texto de introducción', { area: true, filas: 2 })}
         </Grupo>
 
-        <Grupo id="cierre" titulo="Cierre" descripcion="La frase de la franja negra" onFoco={setActivo}>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {campo('cierre', 'Frase', { area: true, filas: 2, ayuda: <p className="mt-1.5 text-xs text-gray-500">Con Enter cortás la línea.</p> })}
-            {campo('cierreCursiva', 'Final en cursiva lima')}
-          </div>
-          {campo('cierreBoton', 'Texto del botón')}
-        </Grupo>
-
         <Grupo id="google" titulo="Para Google" descripcion="Cómo aparece la página en los buscadores" onFoco={setActivo}>
           {campo('descripcion', 'Descripción', { area: true, filas: 3, ayuda: <p className="mt-1.5 text-xs text-gray-500">Es el texto gris debajo del título en los resultados de Google. Conviene entre 120 y 160 letras.</p> })}
         </Grupo>
