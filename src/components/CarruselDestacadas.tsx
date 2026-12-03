@@ -12,8 +12,9 @@ interface Props {
 
 const swipeConfidenceThreshold = 10000;
 
-// En el celular las tarjetas de los costados se corren menos, para que asome un pedazo y se lea
-// que hay más clases (con el 100% solo quedaban dos líneas finas en los bordes).
+// En el celular la tarjeta del centro mide 250px y las de los costados (al 82%) se corren hasta
+// dejar 14px de aire: así se ve su borde redondeado del lado de adentro y asoma un pedazo.
+// 250/2 + 14 + 250*0.82/2 = 241.5px.
 const consultaCelular = '(max-width: 639px)';
 const suscribirCelular = (avisar: () => void) => {
   const media = window.matchMedia(consultaCelular);
@@ -26,7 +27,7 @@ const swipePower = (offset: number, velocity: number) => Math.abs(offset) * velo
 export const CarruselDestacadas = ({ categorias, flippedCard, setFlippedCard }: Props) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const celular = useSyncExternalStore(suscribirCelular, esCelular, () => false);
-  const corrimiento = celular ? '84%' : '100%';
+  const corrimiento = celular ? '242px' : '100%';
   const categoriasOrdenadas = useMemo(() => {
     return [...categorias].sort((a, b) => (b.destacada ? 1 : 0) - (a.destacada ? 1 : 0));
   }, [categorias]);
@@ -60,7 +61,7 @@ export const CarruselDestacadas = ({ categorias, flippedCard, setFlippedCard }: 
 
   return (
     <div className="w-full overflow-hidden pb-6">
-      <div className="relative w-full max-w-6xl mx-auto h-[415px] md:h-[550px] flex justify-center items-center perspective-1000">
+      <div className="relative w-full max-w-6xl mx-auto h-[385px] sm:h-[415px] md:h-[550px] flex justify-center items-center perspective-1000">
         {categoriasOrdenadas.map((categoria, index) => {
           const position = getPosition(index);
           const isCenter = position === 'center';
@@ -79,7 +80,10 @@ export const CarruselDestacadas = ({ categorias, flippedCard, setFlippedCard }: 
                 if (swipe < -swipeConfidenceThreshold) next();
                 else if (swipe > swipeConfidenceThreshold) prev();
               }}
-              className="absolute w-[280px] sm:w-[350px] md:w-[416px] h-[400px] md:h-[512px]">
+              // El filtro gris de los costados hace que el navegador pierda las puntas redondeadas de la
+              // tarjeta (que gira en 3D): se recortan acá. La del centro no, para no aplanar el giro.
+              style={{ clipPath: isCenter ? 'none' : 'inset(0 round 30px)' }}
+              className="absolute w-[250px] sm:w-[350px] md:w-[416px] h-[370px] sm:h-[400px] md:h-[512px]">
               {/* Capa invisible para las tarjetas laterales: Evita el Flip y mueve el carrusel */}
               {!isCenter && (
                 <div 

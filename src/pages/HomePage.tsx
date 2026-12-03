@@ -77,7 +77,8 @@ const HomePage = () => {
           <ScrollReveal direction="up">
             <TituloSeccion cursiva="elegí la tuya">Clases</TituloSeccion>
           </ScrollReveal>
-          {/* El carrusel muestra todas las clases (primero las destacadas). */}
+          {/* El carrusel muestra todas las clases (primero las destacadas). En el celular llega hasta el
+              borde de la pantalla: las tarjetas de los costados se cortan ahí y no contra el margen. */}
           {cargando ? (
             <div className="w-full text-center py-16">
               <p className="text-xl text-gray-400 font-bold animate-pulse">Cargando clases disponibles...</p>
@@ -99,7 +100,7 @@ const HomePage = () => {
               <p className="text-gray-400">Pronto vas a encontrar acá las clases disponibles.</p>
             </div>
           ) : (
-            <ScrollReveal direction="up" delay={0.15} className="mt-8 md:mt-10">
+            <ScrollReveal direction="up" delay={0.15} className="mt-8 max-md:-mx-5 md:mt-10">
               <CarruselDestacadas
                 categorias={categorias}
                 flippedCard={flippedCard}
